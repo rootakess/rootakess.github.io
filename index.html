@@ -1,940 +1,837 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Root Access — Products Storefront</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            surface: '#0B0F19',
-            card: '#111827',
-            cardHover: '#161F33',
-            accent: '#38BDF8',
-            accentWarm: '#F59E0B',
-            emeraldOk: '#10B981'
-          }
-        }
-      }
-    }
-  </script>
+  <title>Root Access — Future Digital Products &amp; Games</title>
   <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-hover: #161f33;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.22);
+      --warm: #ff4757;
+      --warm-glow: rgba(255, 71, 87, 0.18);
+      --emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      background-color: #0B0F19;
-      color: #F1F5F9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
       overflow-x: hidden;
     }
 
-    .subtle-grid {
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-      background-size: 40px 40px;
-    }
-
-    .hero-radial {
-      background:
-        radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.14), transparent 45%),
-        radial-gradient(circle at 82% 28%, rgba(245, 158, 11, 0.10), transparent 42%);
-    }
-
-    .glass-panel {
-      background: rgba(17, 24, 39, 0.78);
+    /* Sticky Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 15, 25, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-bottom: 1px solid var(--border);
     }
 
-    .product-card {
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--bg);
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.4px;
+      display: block;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    nav a:hover {
+      color: var(--text);
+      background: rgba(30, 41, 59, 0.6);
+    }
+
+    .nav-wa {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+
+    .nav-wa:hover {
+      background: rgba(16, 185, 129, 0.24);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 5.5rem 1.5rem 4.5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background-image:
+        radial-gradient(circle at 20% 20%, var(--accent-glow), transparent 45%),
+        radial-gradient(circle at 80% 30%, var(--warm-glow), transparent 45%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    .hero-inner {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.38rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.3rem, 5.5vw, 3.85rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1.4px;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 span {
+      display: block;
+      background: linear-gradient(90deg, #38bdf8, #7dd3fc, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 0.25rem;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      font-size: 1.08rem;
+      max-width: 640px;
+      margin: 0 auto 2rem;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.8rem 1.55rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: transform 0.2s ease, filter 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--bg);
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .btn-accent:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-warm {
+      background: var(--warm);
+      color: #fff;
+      box-shadow: 0 8px 24px var(--warm-glow);
+    }
+
+    .btn-warm:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-dark {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid #334155;
+    }
+
+    .btn-dark:hover {
+      border-color: var(--accent);
+    }
+
+    .social-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .social-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 1rem;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .social-pill:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 0;
+    }
+
+    /* Featured Spotlight */
+    .spotlight {
+      background: linear-gradient(145deg, #0f172a, #111827);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.25rem;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .tag-warm {
+      display: inline-block;
+      padding: 0.28rem 0.75rem;
+      border-radius: 8px;
+      background: rgba(255, 71, 87, 0.15);
+      color: var(--warm);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.75rem;
+    }
+
+    .spotlight h2 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+    }
+
+    .spotlight p {
+      color: #cbd5e1;
+      margin-bottom: 1.25rem;
+    }
+
+    .feature-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .chip {
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .spotlight-art {
+      aspect-ratio: 16 / 10;
+      border-radius: 18px;
+      background: radial-gradient(circle at center, #1e293b 0%, #0b0f19 100%);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    .spotlight-art .emoji {
+      font-size: 3.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .spotlight-art .art-title {
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: 0.6px;
+    }
+
+    .spotlight-art .art-sub {
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-top: 0.25rem;
+    }
+
+    /* Catalog Header & Filters */
+    .section-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-top h2 {
+      font-size: 1.85rem;
+      font-weight: 800;
+    }
+
+    .section-top p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 0.2rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #cbd5e1;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: #475569;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    /* Product Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
       transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .product-card:hover {
+    .card:hover {
       transform: translateY(-4px);
       border-color: rgba(56, 189, 248, 0.45);
       box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.65);
     }
+
+    .card-banner {
+      height: 145px;
+      background: linear-gradient(135deg, #172033 0%, #0d1322 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.2rem;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .card-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
+    .card-price {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.5rem;
+      flex: 1;
+    }
+
+    .card-link {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: color 0.2s ease;
+    }
+
+    .card-link:hover {
+      color: var(--accent);
+    }
+
+    /* Social Connect Grid */
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-bottom: 4rem;
+    }
+
+    .social-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .social-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .social-card h4 {
+      font-size: 1.05rem;
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .social-card p {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.25rem 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 820px) {
+      .spotlight {
+        grid-template-columns: 1fr;
+      }
+      nav {
+        display: none;
+      }
+    }
   </style>
 </head>
-<body class="font-sans antialiased selection:bg-accent selection:text-surface">
+<body>
 
-  <!-- =========================================================
-       STICKY NAVIGATION BAR
-  ========================================================== -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-surface/85 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-        <!-- Customizable Brand Logo -->
-        <a href="#home" class="flex items-center gap-3 group">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-accent to-indigo-500 p-0.5 shadow-md shadow-sky-500/20">
-            <div class="w-full h-full rounded-[10px] bg-surface flex items-center justify-center">
-              <svg class="w-5 h-5 text-accent group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-                <polyline points="2 17 12 22 22 17"/>
-                <polyline points="2 12 12 17 22 12"/>
-              </svg>
-            </div>
-          </div>
-          <div>
-            <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-white block leading-none">
-              Root Access
-            </span>
-            <span class="text-[11px] text-slate-400 font-medium">Products</span>
-          </div>
-        </a>
-
-        <!-- Desktop Navigation Links -->
-        <nav class="hidden md:flex items-center gap-2 text-sm font-medium">
-          <a href="#home" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition">Home</a>
-          <a href="#products" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition">Products</a>
-          <a href="#highlights" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition">Highlights</a>
-          <a href="#contact" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition">Contact</a>
-        </nav>
-
-        <!-- Action Buttons: Inquiry List Drawer + Quick Inquiry -->
-        <div class="flex items-center gap-2.5">
-          <button onclick="openDrawer()" aria-label="Open Inquiry List" class="relative p-2.5 rounded-xl bg-card border border-slate-700/80 text-slate-200 hover:border-accent hover:text-accent transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-            </svg>
-            <span id="cart-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-accent text-surface text-[11px] font-extrabold flex items-center justify-center">0</span>
-          </button>
-
-          <a href="#contact" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-accent text-surface font-semibold text-xs sm:text-sm hover:brightness-110 transition shadow-md shadow-sky-500/20">
-            <span>Quick Inquiry</span>
-          </a>
-
-          <!-- Mobile Menu Button -->
-          <button id="mobile-menu-btn" aria-label="Toggle Navigation" class="md:hidden p-2.5 rounded-xl bg-card border border-slate-700/80 text-slate-200 hover:text-accent transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-            </svg>
-          </button>
+  <!-- NAVIGATION -->
+  <header>
+    <div class="nav-inner">
+      <a href="#home" class="brand">
+        <div class="brand-icon">RA</div>
+        <div>
+          <span class="brand-title">Root Access</span>
+          <span class="brand-sub">Future Digital Products</span>
         </div>
-      </div>
-    </div>
+      </a>
 
-    <!-- Mobile Dropdown Drawer -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 bg-surface/95 px-4 pt-3 pb-5 space-y-1.5">
-      <a href="#home" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800">Home</a>
-      <a href="#products" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800">Products</a>
-      <a href="#highlights" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800">Why Choose Us</a>
-      <a href="#contact" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800">Contact Info &amp; Form</a>
+      <nav>
+        <a href="#home">Home</a>
+        <a href="#featured">Turbo Worlds</a>
+        <a href="#products">Products</a>
+        <a href="#socials">Connect</a>
+      </nav>
+
+      <a id="nav-whatsapp" href="#" target="_blank" class="nav-wa">
+        <span>💬 WhatsApp</span>
+      </a>
     </div>
   </header>
 
   <main>
-    <!-- =========================================================
-         HERO SECTION
-    ========================================================== -->
-    <section id="home" class="relative subtle-grid hero-radial pt-14 pb-20 sm:pt-20 sm:pb-24 border-b border-slate-800/80">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <!-- Hero Left: Value Proposition -->
-          <div class="lg:col-span-7 space-y-6">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/25 text-accent text-xs font-semibold">
-              <span class="w-2 h-2 rounded-full bg-accent"></span>
-              <span>[Your Tagline — e.g., Crafted Digital &amp; Hardware Solutions]</span>
-            </div>
+    <!-- HERO -->
+    <section id="home" class="hero">
+      <div class="hero-inner">
+        <div class="pill-badge">Root Access Studio &amp; Digital Storefront</div>
+        <h1>
+          Next-Gen Games &amp;
+          <span>Future Digital Products</span>
+        </h1>
+        <p>
+          Welcome to <strong>Root Access</strong>. Explore our flagship 3D arcade kart racer <strong>Turbo Worlds</strong>, software utilities, and digital releases built for speed and performance.
+        </p>
 
-            <h1 class="font-display text-3xl sm:text-5xl lg:text-[3.4rem] font-extrabold text-white tracking-tight leading-[1.12]">
-              Elevate Your Workflow With
-              <span class="block text-transparent bg-clip-text bg-gradient-to-r from-accent via-sky-300 to-indigo-400 mt-1">
-                Root Access Products
-              </span>
-            </h1>
-
-            <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
-              Discover our curated lineup of high-performance software tools, precision-built hardware gear, and tailored creative services. Built for reliability, speed, and everyday results.
-            </p>
-
-            <div class="flex flex-wrap items-center gap-3.5 pt-2">
-              <a href="#products" class="px-6 py-3.5 rounded-xl bg-accent text-surface font-semibold text-sm hover:brightness-110 transition shadow-lg shadow-sky-500/25">
-                Explore Products
-              </a>
-              <a href="#contact" class="px-6 py-3.5 rounded-xl bg-card border border-slate-700 text-white font-semibold text-sm hover:border-accent hover:text-accent transition">
-                Get in Touch
-              </a>
-            </div>
-
-            <!-- Trust Metrics Strip -->
-            <div class="grid grid-cols-3 gap-4 pt-4 max-w-lg border-t border-slate-800/80">
-              <div>
-                <div class="font-display text-xl sm:text-2xl font-extrabold text-white">[500+]</div>
-                <div class="text-xs text-slate-400">Happy Clients</div>
-              </div>
-              <div>
-                <div class="font-display text-xl sm:text-2xl font-extrabold text-white">[24h]</div>
-                <div class="text-xs text-slate-400">Response Time</div>
-              </div>
-              <div>
-                <div class="font-display text-xl sm:text-2xl font-extrabold text-white">[100%]</div>
-                <div class="text-xs text-slate-400">Quality Tested</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Hero Right: Custom Vector Product Showcase Card -->
-          <div class="lg:col-span-5">
-            <div class="glass-panel rounded-3xl p-6 sm:p-7 relative overflow-hidden shadow-2xl">
-              <div class="flex items-center justify-between mb-5">
-                <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-accentWarm text-xs font-bold uppercase tracking-wider">
-                  Featured Release
-                </span>
-                <span class="text-xs font-mono text-slate-400">SKU: #[PRD-001]</span>
-              </div>
-
-              <!-- Custom SVG Studio Product Illustration -->
-              <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800/90 to-slate-950 border border-slate-800 p-6 flex items-center justify-center relative">
-                <div class="absolute w-40 h-40 rounded-full bg-accent/15 blur-2xl"></div>
-                <svg class="w-56 h-44 relative z-10" viewBox="0 0 240 180" fill="none">
-                  <!-- Isometric Platform -->
-                  <ellipse cx="120" cy="148" rx="82" ry="16" fill="rgba(15, 23, 42, 0.9)" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5"/>
-                  <!-- Main Device / Module Body -->
-                  <rect x="52" y="34" width="136" height="94" rx="18" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>
-                  <rect x="64" y="46" width="112" height="54" rx="10" fill="#1E293B"/>
-                  <!-- Waveform / UI Bars Inside Screen -->
-                  <rect x="76" y="68" width="10" height="20" rx="4" fill="#38BDF8"/>
-                  <rect x="93" y="58" width="10" height="30" rx="4" fill="#818CF8"/>
-                  <rect x="110" y="64" width="10" height="24" rx="4" fill="#38BDF8"/>
-                  <rect x="127" y="54" width="10" height="34" rx="4" fill="#F59E0B"/>
-                  <rect x="144" y="62" width="10" height="26" rx="4" fill="#10B981"/>
-                  <!-- Control Dials -->
-                  <circle cx="84" cy="114" r="6" fill="#38BDF8"/>
-                  <circle cx="106" cy="114" r="6" fill="#475569"/>
-                  <rect x="132" y="109" width="36" height="10" rx="5" fill="#334155"/>
-                </svg>
-              </div>
-
-              <div class="mt-5 flex items-center justify-between gap-4">
-                <div>
-                  <h2 class="font-display text-lg font-bold text-white">[Flagship Product Name]</h2>
-                  <p class="text-xs text-slate-400 mt-0.5">Replace with your main product or flagship package</p>
-                </div>
-                <div class="text-right shrink-0">
-                  <span class="font-display text-xl font-extrabold text-accent">[$149]</span>
-                  <button onclick="inquireProduct('[Flagship Product Name]')" class="block mt-1 text-xs font-semibold text-white hover:text-accent underline underline-offset-4">
-                    Inquire Now →
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div class="cta-row">
+          <a href="#products" class="btn btn-accent">Browse Digital Products</a>
+          <a href="#featured" class="btn btn-dark">Explore Turbo Worlds</a>
         </div>
+
+        <div id="hero-socials" class="social-pills"></div>
       </div>
     </section>
 
-    <!-- =========================================================
-         PRODUCTS SHOWCASE SECTION
-    ========================================================== -->
-    <section id="products" class="py-20 border-b border-slate-800/80">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-accent">Catalog &amp; Offerings</span>
-            <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-1">Our Products &amp; Solutions</h2>
-            <p class="text-slate-400 text-sm mt-2 max-w-xl">
-              Browse our product lineup below. Click <strong class="text-slate-200">View Details</strong> for full specifications or add items directly to your inquiry list.
-            </p>
-          </div>
-
-          <!-- Category Filter Tabs -->
-          <div id="category-tabs" class="flex flex-wrap gap-2">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-
-        <!-- Responsive 3-Column Product Grid -->
-        <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         WHY CHOOSE US / HIGHLIGHTS STRIP
-    ========================================================== -->
-    <section id="highlights" class="py-20 border-b border-slate-800/80 bg-card/35">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-12">
-          <span class="text-xs font-bold uppercase tracking-widest text-accentWarm">Why Work With Us</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Built Around Quality &amp; Direct Support</h2>
-          <p class="text-slate-400 text-sm mt-2">
-            Every product and service we deliver is backed by clear documentation, transparent pricing, and responsive human support.
+    <!-- FEATURED SPOTLIGHT: TURBO WORLDS -->
+    <section id="featured" class="container">
+      <div class="spotlight">
+        <div>
+          <span class="tag-warm">Flagship Game Release</span>
+          <h2>Turbo Worlds</h2>
+          <p>
+            A mobile-first 3D arcade kart-racing and battle game inspired by <em>Crash Team Racing</em>, built in Godot 4.8. Master skill-based drifting, compete in Classic and Weapon Racing, or battle in open arenas across distinct themed worlds—with modular downloads to keep the app lightweight.
           </p>
+          <div class="feature-chips">
+            <span class="chip">🏎️ 3 Game Modes</span>
+            <span class="chip">⚔️ 5 Arena Battle Rules</span>
+            <span class="chip">📱 Android-First (Godot 4.8)</span>
+          </div>
+          <div class="cta-row" style="justify-content: flex-start; margin-bottom: 0;">
+            <a id="turbo-play-btn" href="#" target="_blank" class="btn btn-warm">Get Turbo Worlds →</a>
+            <a id="turbo-video-btn" href="#" target="_blank" class="btn btn-dark">▶ Watch Gameplay</a>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <!-- Pillar 1 -->
-          <div class="glass-panel rounded-2xl p-6">
-            <div class="w-12 h-12 rounded-2xl bg-accent/15 border border-accent/30 text-accent flex items-center justify-center mb-4">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-            </div>
-            <h3 class="font-display text-lg font-bold text-white">Quality Craftsmanship</h3>
-            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
-              Engineered and tested to strict reliability standards so your tools, gear, and assets perform smoothly out of the box.
-            </p>
-          </div>
-
-          <!-- Pillar 2 -->
-          <div class="glass-panel rounded-2xl p-6">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-accentWarm flex items-center justify-center mb-4">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-              </svg>
-            </div>
-            <h3 class="font-display text-lg font-bold text-white">Fast, Direct Support</h3>
-            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
-              Have a pre-sale question or need setup guidance? Reach our team directly by email, phone, or WhatsApp with quick turnaround times.
-            </p>
-          </div>
-
-          <!-- Pillar 3 -->
-          <div class="glass-panel rounded-2xl p-6">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emeraldOk flex items-center justify-center mb-4">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
-              </svg>
-            </div>
-            <h3 class="font-display text-lg font-bold text-white">Custom Solutions</h3>
-            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
-              Need tailored configurations, bulk licensing, or bespoke project work? We adapt our products to match your exact requirements.
-            </p>
-          </div>
+        <div class="spotlight-art">
+          <div class="emoji">🏁</div>
+          <div class="art-title">TURBO WORLDS</div>
+          <div class="art-sub">3D Arcade Kart Racing &amp; Arena Battle</div>
         </div>
       </div>
     </section>
 
-    <!-- =========================================================
-         CONTACT INFO & INTERACTIVE INQUIRY FORM SECTION
-    ========================================================== -->
-    <section id="contact" class="py-20">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="mb-12">
-          <span class="text-xs font-bold uppercase tracking-widest text-accent">Get In Touch</span>
-          <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-1">Contact Information &amp; Direct Inquiry</h2>
-          <p class="text-slate-400 text-sm mt-2 max-w-2xl">
-            Reach out for product orders, pricing quotes, custom projects, or general questions. Update the placeholder contact cards below with your real business details.
-          </p>
+    <!-- DIGITAL PRODUCTS CATALOG -->
+    <section id="products" class="container">
+      <div class="section-top">
+        <div>
+          <h2>Digital Products Catalog</h2>
+          <p>Filter by category to explore our games, apps, and digital tools.</p>
         </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <!-- Left 5 Columns: Contact Info Cards -->
-          <div class="lg:col-span-5 space-y-4">
-            <!-- Email Card -->
-            <div class="glass-panel rounded-2xl p-5 flex items-start gap-4">
-              <div class="w-11 h-11 rounded-xl bg-accent/15 border border-accent/30 text-accent flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                </svg>
-              </div>
-              <div class="min-w-0 flex-1">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Email Address</span>
-                <a href="mailto:rootakess@gmail.com" class="font-semibold text-white hover:text-accent transition break-all block mt-0.5">
-                  rootakess@gmail.com
-                </a>
-                <span class="text-xs text-slate-400 block mt-1">Sales, orders &amp; general support</span>
-              </div>
-            </div>
-
-            <!-- Phone / WhatsApp Card -->
-            <div class="glass-panel rounded-2xl p-5 flex items-start gap-4">
-              <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emeraldOk flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-                </svg>
-              </div>
-              <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Phone &amp; WhatsApp</span>
-                <a href="tel:+201132654779" class="font-semibold text-white hover:text-emeraldOk transition block mt-0.5">
-                  +2 (011) 32654779
-                </a>
-                <span class="text-xs text-slate-400 block mt-1">Direct calls &amp; WhatsApp messages</span>
-              </div>
-            </div>
-
-            <!-- Location & Business Hours Card -->
-            <div class="glass-panel rounded-2xl p-5 flex items-start gap-4">
-              <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 text-accentWarm flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-              </div>
-              <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Location &amp; Hours</span>
-                <span class="font-semibold text-white block mt-0.5">Cairo, Egypt</span>
-                <span class="text-xs text-slate-400 block mt-1">Mon – Sat: 9:00 AM – 6:00 PM</span>
-              </div>
-            </div>
-
-            <!-- Social Links Card -->
-            <div class="glass-panel rounded-2xl p-5">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-3">Connect on Social Media</span>
-              <div class="flex flex-wrap gap-2.5 text-xs font-semibold">
-                <a href="http://www.instagram.com/rootakess" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-slate-200 hover:border-accent hover:text-accent transition">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-                    <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/>
-                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
-                  </svg>
-                  <span>Instagram</span>
-                </a>
-                <a href="http://www.youtube.com/c/rootakess" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-slate-200 hover:border-accent hover:text-accent transition">
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                  </svg>
-                  <span>YouTube</span>
-                </a>
-                <a href="http://www.facebook.com/rootakess" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-slate-200 hover:border-accent hover:text-accent transition">
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
-                  </svg>
-                  <span>Facebook</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right 7 Columns: Interactive Contact & Product Inquiry Form -->
-          <div class="lg:col-span-7">
-            <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800">
-              <h3 class="font-display text-xl font-bold text-white">Send a Message or Product Inquiry</h3>
-              <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                Fill out the form below and we will get back to you promptly.
-              </p>
-
-              <!-- Confirmation Banner (Hidden until valid submit) -->
-              <div id="form-success-banner" class="hidden mt-5 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-200 text-sm">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="flex items-start gap-2.5">
-                    <svg class="w-5 h-5 text-emeraldOk shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <div>
-                      <strong class="font-semibold text-white block">Inquiry Sent Successfully!</strong>
-                      <span id="form-success-text" class="text-xs text-emerald-200/90 block mt-0.5">Thank you! We have received your message and will reply shortly.</span>
-                    </div>
-                  </div>
-                  <button onclick="document.getElementById('form-success-banner').classList.add('hidden')" class="text-xs text-emerald-300 hover:text-white">✕</button>
-                </div>
-              </div>
-
-              <!-- Error Banner -->
-              <div id="form-error-banner" class="hidden mt-5 p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-200 text-xs font-medium">
-                Please fill in your name, a valid email address, and your message.
-              </div>
-
-              <form id="contact-form" class="mt-6 space-y-4" novalidate>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label for="sender-name" class="block text-xs font-semibold text-slate-300 mb-1.5">Your Name *</label>
-                    <input type="text" id="sender-name" required placeholder="Alex Morgan"
-                      class="w-full px-4 py-3 rounded-xl bg-surface border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-accent transition" />
-                  </div>
-                  <div>
-                    <label for="sender-email" class="block text-xs font-semibold text-slate-300 mb-1.5">Email Address *</label>
-                    <input type="email" id="sender-email" required placeholder="alex@example.com"
-                      class="w-full px-4 py-3 rounded-xl bg-surface border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-accent transition" />
-                  </div>
-                </div>
-
-                <div>
-                  <label for="product-subject" class="block text-xs font-semibold text-slate-300 mb-1.5">Product or Topic</label>
-                  <select id="product-subject"
-                    class="w-full px-4 py-3 rounded-xl bg-surface border border-slate-700/90 text-sm text-white focus:outline-none focus:border-accent transition">
-                    <option value="General Inquiry">General Inquiry / Support</option>
-                    <option value="[Flagship Product Name]">[Flagship Product Name] ($149)</option>
-                    <!-- Product options populated by JS -->
-                  </select>
-                </div>
-
-                <div>
-                  <label for="sender-message" class="block text-xs font-semibold text-slate-300 mb-1.5">Message *</label>
-                  <textarea id="sender-message" rows="4" required placeholder="Tell us which products you're interested in, quantities, or custom requirements..."
-                    class="w-full px-4 py-3 rounded-xl bg-surface border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-accent transition"></textarea>
-                </div>
-
-                <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <span class="text-xs text-slate-400">Typical reply within 1 business day.</span>
-                  <button type="submit" class="px-6 py-3.5 rounded-xl bg-accent text-surface font-semibold text-sm hover:brightness-110 transition shadow-lg shadow-sky-500/20">
-                    Send Inquiry
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="filterProducts('all', this)">All</button>
+          <button class="filter-btn" onclick="filterProducts('games', this)">Games</button>
+          <button class="filter-btn" onclick="filterProducts('apps', this)">Apps &amp; Tools</button>
+          <button class="filter-btn" onclick="filterProducts('assets', this)">Digital Packs</button>
         </div>
       </div>
+
+      <div id="product-grid" class="grid"></div>
+    </section>
+
+    <!-- SOCIALS & CONTACT -->
+    <section id="socials" class="container">
+      <div class="section-top">
+        <div>
+          <h2>Connect With Root Access</h2>
+          <p>Follow development updates, watch gameplay trailers, or message us directly.</p>
+        </div>
+      </div>
+      <div id="social-cards" class="social-grid"></div>
     </section>
   </main>
 
-  <!-- =========================================================
-       FOOTER
-  ========================================================== -->
-  <footer class="border-t border-slate-800/90 bg-surface py-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-      <div>
-        <span class="font-display font-bold text-sm text-white">Root Access</span>
-        <span class="mx-2">•</span>
-        <span>© 2026 All rights reserved.</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-5">
-        <a href="#home" class="hover:text-white transition">Home</a>
-        <a href="#products" class="hover:text-white transition">Products</a>
-        <a href="#highlights" class="hover:text-white transition">Highlights</a>
-        <a href="#contact" class="hover:text-white transition">Contact</a>
-        <span class="text-slate-700">|</span>
-        <a href="http://www.instagram.com/rootakess" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition">Instagram</a>
-        <a href="http://www.youtube.com/c/rootakess" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition">YouTube</a>
-        <a href="http://www.facebook.com/rootakess" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition">Facebook</a>
-      </div>
-    </div>
+  <footer>
+    <p>&copy; <span id="year"></span> Root Access — Future Digital Products. All rights reserved.</p>
   </footer>
 
-  <!-- =========================================================
-       PRODUCT QUICK-VIEW MODAL
-  ========================================================== -->
-  <div id="quick-view-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 sm:p-7 border border-slate-700 relative shadow-2xl">
-      <button onclick="closeModal()" aria-label="Close Modal" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-surface border border-slate-700 text-slate-400 hover:text-white flex items-center justify-center">
-        ✕
-      </button>
-
-      <div id="modal-content">
-        <!-- Populated by JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       INQUIRY LIST / CART SLIDE-OVER DRAWER
-  ========================================================== -->
-  <div id="inquiry-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end">
-    <div class="w-full max-w-md bg-card border-l border-slate-800 h-full flex flex-col justify-between p-6 shadow-2xl">
-      <div>
-        <div class="flex items-center justify-between pb-4 border-b border-slate-800">
-          <div>
-            <h3 class="font-display text-lg font-bold text-white">Selected Products</h3>
-            <p class="text-xs text-slate-400">Bundle items to send in a single inquiry</p>
-          </div>
-          <button onclick="closeDrawer()" aria-label="Close Drawer" class="w-9 h-9 rounded-xl bg-surface border border-slate-700 text-slate-400 hover:text-white flex items-center justify-center">
-            ✕
-          </button>
-        </div>
-
-        <div id="drawer-items" class="mt-5 space-y-3 max-h-[60vh] overflow-y-auto pr-1">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-
-      <div class="pt-4 border-t border-slate-800 space-y-3">
-        <div class="flex items-center justify-between text-sm">
-          <span class="text-slate-400">Estimated Total</span>
-          <span id="drawer-total" class="font-display text-lg font-extrabold text-accent">$0</span>
-        </div>
-        <button onclick="sendBundleToForm()" class="w-full py-3.5 rounded-xl bg-accent text-surface font-semibold text-sm hover:brightness-110 transition">
-          Proceed to Contact Form
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       INTERACTIVE JAVASCRIPT
-  ========================================================== -->
+  <!-- =====================================================================
+       EASY EDIT ZONE — ONLY EDIT TEXT INSIDE THE QUOTES BELOW
+  ====================================================================== -->
   <script>
-    // 1. Sample Product Catalog (Easily customize names, prices, categories & specs)
-    const products = [
+    // 1. YOUR SOCIAL & FEATURED LINKS
+    const SITE_INFO = {
+      youtube: "https://youtube.com/@YOUR_CHANNEL",
+      instagram: "https://instagram.com/YOUR_USERNAME",
+      facebook: "https://facebook.com/YOUR_PAGE",
+      whatsapp: "https://wa.me/YOUR_PHONE_NUMBER", // Example: "https://wa.me/2010XXXXXXXX"
+      turboWorldsLink: "#products",                 // Replace with Google Play, itch.io, or download URL
+      turboWorldsTrailer: "https://youtube.com/@YOUR_CHANNEL"
+    };
+
+    // 2. YOUR PRODUCTS LIST (Copy & paste a { ... } block to add more products)
+    const PRODUCTS = [
       {
-        id: "prod-1",
-        name: "Studio Pro Kit v2",
-        category: "Digital / Software",
-        featured: true,
-        badge: "Best Seller",
-        badgeClass: "bg-accent/15 text-accent border-accent/30",
-        price: 79,
-        priceDisplay: "$79",
-        shortDesc: "Complete creator asset bundle with modular templates, presets, and lifetime updates.",
-        fullDesc: "Designed to accelerate your daily production workflow. Includes 40+ modular components, clean documentation, and commercial project licensing.",
-        specs: ["Instant digital download", "Commercial license included", "Free v2.x minor updates"],
-        svg: `<svg class="w-32 h-24" viewBox="0 0 140 100" fill="none">
-                <rect x="20" y="16" width="100" height="68" rx="12" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
-                <path d="M42 44L56 56L42 68" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                <line x1="66" y1="66" x2="96" y2="66" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
-              </svg>`
+        title: "Turbo Worlds",
+        category: "games", // Options: "games", "apps", or "assets"
+        badge: "Featured Game",
+        icon: "🏎️",
+        price: "Free / Modular",
+        description: "Mobile-first 3D arcade kart-racing and arena-battle game inspired by Crash Team Racing, built in Godot 4.8.",
+        linkText: "Get Game",
+        linkUrl: "#featured"
       },
       {
-        id: "prod-2",
-        name: "Tactile Desk Controller",
-        category: "Hardware / Gear",
-        featured: true,
-        badge: "Featured",
-        badgeClass: "bg-amber-500/15 text-accentWarm border-amber-500/30",
-        price: 189,
-        priceDisplay: "$189",
-        shortDesc: "Precision aluminum rotary dial and macro pad built for creators and editors.",
-        fullDesc: "CNC-machined anodized aluminum chassis with weighted magnetic encoder, 6 programmable mechanical keys, and braided USB-C connectivity.",
-        specs: ["CNC anodized aluminum body", "USB-C plug & play (Win/Mac)", "2-year hardware warranty"],
-        svg: `<svg class="w-32 h-24" viewBox="0 0 140 100" fill="none">
-                <rect x="24" y="20" width="92" height="60" rx="14" fill="#0F172A" stroke="#F59E0B" stroke-width="2"/>
-                <circle cx="56" cy="50" r="18" fill="#1E293B" stroke="#38BDF8" stroke-width="2.5"/>
-                <rect x="86" y="34" width="16" height="12" rx="3" fill="#38BDF8"/>
-                <rect x="86" y="54" width="16" height="12" rx="3" fill="#475569"/>
-              </svg>`
+        title: "Root Access Launcher",
+        category: "apps",
+        badge: "Software App",
+        icon: "⚡",
+        price: "Digital Release",
+        description: "Lightweight utility hub for managing digital downloads, updates, and creator tools cleanly.",
+        linkText: "View App",
+        linkUrl: "#socials"
       },
       {
-        id: "prod-3",
-        name: "Custom Brand & UI Sprint",
-        category: "Services",
-        featured: true,
-        badge: "Popular Service",
-        badgeClass: "bg-emerald-500/15 text-emeraldOk border-emerald-500/30",
-        price: 450,
-        priceDisplay: "$450",
-        shortDesc: "Dedicated 1-week design and build sprint tailored to launch your product page.",
-        fullDesc: "We collaborate directly with you to design, build, and polish a responsive landing page or interactive product showcase ready for deployment.",
-        specs: ["5-day turnaround", "Responsive mobile & desktop UI", "2 rounds of revisions"],
-        svg: `<svg class="w-32 h-24" viewBox="0 0 140 100" fill="none">
-                <rect x="22" y="18" width="96" height="64" rx="10" fill="#0F172A" stroke="#10B981" stroke-width="2"/>
-                <circle cx="48" cy="46" r="12" fill="#10B981" fill-opacity="0.25" stroke="#10B981" stroke-width="2"/>
-                <rect x="70" y="36" width="34" height="8" rx="4" fill="#38BDF8"/>
-                <rect x="70" y="50" width="24" height="8" rx="4" fill="#64748B"/>
-              </svg>`
-      },
-      {
-        id: "prod-4",
-        name: "Analytics & Telemetry Pack",
-        category: "Digital / Software",
-        featured: false,
-        badge: "New Release",
-        badgeClass: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
-        price: 59,
-        priceDisplay: "$59",
-        shortDesc: "Lightweight dashboard widgets and real-time reporting scripts for web apps.",
-        fullDesc: "Drop-in responsive charts, KPI cards, and exportable CSV modules with zero heavy external dependencies.",
-        specs: ["Zero-dependency vanilla JS", "Dark & light theme tokens", "Full source code included"],
-        svg: `<svg class="w-32 h-24" viewBox="0 0 140 100" fill="none">
-                <rect x="22" y="18" width="96" height="64" rx="12" fill="#0F172A" stroke="#818CF8" stroke-width="2"/>
-                <polyline points="36,66 56,48 76,56 102,32" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="102" cy="32" r="4" fill="#F59E0B"/>
-              </svg>`
-      },
-      {
-        id: "prod-5",
-        name: "Acoustic Studio Light Bar",
-        category: "Hardware / Gear",
-        featured: false,
-        badge: "In Stock",
-        badgeClass: "bg-slate-700/60 text-slate-200 border-slate-600",
-        price: 119,
-        priceDisplay: "$119",
-        shortDesc: "Glare-free asymmetric desk lamp with adjustable color temperature (2700K–6500K).",
-        fullDesc: "Eliminates screen glare while illuminating your workspace evenly. Features touch dimming and ambient rear bias lighting.",
-        specs: ["CRI 97+ true-color LEDs", "Fits monitors up to 34 inches", "USB-powered low draw"],
-        svg: `<svg class="w-32 h-24" viewBox="0 0 140 100" fill="none">
-                <rect x="20" y="34" width="100" height="12" rx="6" fill="#38BDF8"/>
-                <polygon points="32,46 108,46 122,82 18,82" fill="url(#lightBeam)" opacity="0.35"/>
-                <defs>
-                  <linearGradient id="lightBeam" x1="70" y1="46" x2="70" y2="82" gradientUnits="userSpaceOnUse">
-                    <stop stop-color="#38BDF8"/>
-                    <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-              </svg>`
-      },
-      {
-        id: "prod-6",
-        name: "1-on-1 Technical Consultation",
-        category: "Services",
-        featured: false,
-        badge: "Bookable",
-        badgeClass: "bg-sky-500/15 text-sky-300 border-sky-500/30",
-        price: 95,
-        priceDisplay: "$95 / hr",
-        shortDesc: "Focused architecture review, product roadmap planning, or hands-on troubleshooting.",
-        fullDesc: "A 60-minute live video session tailored to your project bottlenecks, complete with a written action summary afterward.",
-        specs: ["60-minute live screen-share", "Written post-call action plan", "Flexible scheduling"],
-        svg: `<svg class="w-32 h-24" viewBox="0 0 140 100" fill="none">
-                <circle cx="54" cy="46" r="16" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
-                <circle cx="88" cy="46" r="16" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
-                <path d="M34 76C34 66 44 62 54 62C64 62 74 66 74 76" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
-              </svg>`
+        title: "Arcade HUD & UI Kit",
+        category: "assets",
+        badge: "Digital Pack",
+        icon: "🎨",
+        price: "Digital Asset",
+        description: "Clean, futuristic blue mobile racing HUD elements, speedometers, and transparent touch controls.",
+        linkText: "Learn More",
+        linkUrl: "#socials"
       }
     ];
 
-    const categories = ["All", "Featured", "Digital / Software", "Hardware / Gear", "Services"];
-    let activeCategory = "All";
-    let inquiryCart = [];
+    // =====================================================================
+    // RENDER ENGINE (DO NOT EDIT BELOW THIS LINE)
+    // =====================================================================
+    document.getElementById("year").textContent = new Date().getFullYear();
+    document.getElementById("nav-whatsapp").href = SITE_INFO.whatsapp;
+    document.getElementById("turbo-play-btn").href = SITE_INFO.turboWorldsLink;
+    document.getElementById("turbo-video-btn").href = SITE_INFO.turboWorldsTrailer;
 
-    // Populate Contact Form Select Dropdown with Products
-    const subjectSelect = document.getElementById("product-subject");
-    products.forEach(p => {
-      const opt = document.createElement("option");
-      opt.value = p.name;
-      opt.textContent = `${p.name} (${p.priceDisplay})`;
-      subjectSelect.appendChild(opt);
+    const socialsData = [
+      { name: "YouTube", icon: "▶", desc: "Trailers, devlogs & showcases", url: SITE_INFO.youtube },
+      { name: "Instagram", icon: "📸", desc: "Behind-the-scenes & clips", url: SITE_INFO.instagram },
+      { name: "Facebook", icon: "📘", desc: "News, posts & community", url: SITE_INFO.facebook },
+      { name: "WhatsApp", icon: "💬", desc: "Direct chat & product support", url: SITE_INFO.whatsapp }
+    ];
+
+    // Render Hero Social Pills safely
+    const heroSocialsEl = document.getElementById("hero-socials");
+    socialsData.forEach(s => {
+      const a = document.createElement("a");
+      a.href = s.url;
+      a.target = "_blank";
+      a.className = "social-pill";
+      a.textContent = `${s.icon} ${s.name}`;
+      heroSocialsEl.appendChild(a);
     });
 
-    // 2. Render Category Tabs & Product Grid
-    function renderCategories() {
-      const tabsEl = document.getElementById("category-tabs");
-      tabsEl.innerHTML = categories.map(cat => {
-        const active = cat === activeCategory;
-        return `
-          <button onclick="setCategory('${cat}')"
-            class="px-4 py-2 rounded-xl text-xs font-semibold transition ${
-              active
-                ? "bg-accent text-surface shadow-md shadow-sky-500/20"
-                : "bg-card text-slate-300 border border-slate-800 hover:border-slate-600 hover:text-white"
-            }">
-            ${cat}
-          </button>
-        `;
-      }).join("");
-    }
+    // Render Bottom Social Cards safely
+    const socialCardsEl = document.getElementById("social-cards");
+    socialsData.forEach(s => {
+      const a = document.createElement("a");
+      a.href = s.url;
+      a.target = "_blank";
+      a.className = "social-card";
 
-    function setCategory(cat) {
-      activeCategory = cat;
-      renderCategories();
-      renderProducts();
-    }
+      const h4 = document.createElement("h4");
+      h4.textContent = `${s.icon} ${s.name}`;
 
-    function renderProducts() {
-      const filtered = products.filter(p => {
-        if (activeCategory === "All") return true;
-        if (activeCategory === "Featured") return p.featured;
-        return p.category === activeCategory;
-      });
+      const p = document.createElement("p");
+      p.textContent = s.desc;
 
-      const gridEl = document.getElementById("product-grid");
-      gridEl.innerHTML = filtered.map(p => `
-        <article class="product-card glass-panel rounded-3xl p-5 flex flex-col justify-between">
-          <div>
-            <!-- Top Badge & Category -->
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <span class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${p.badgeClass}">${p.badge}</span>
-              <span class="text-[11px] text-slate-400 font-medium">${p.category}</span>
-            </div>
-
-            <!-- Vector Illustration Container -->
-            <div class="h-36 rounded-2xl bg-slate-900/90 border border-slate-800/90 flex items-center justify-center mb-4">
-              ${p.svg}
-            </div>
-
-            <!-- Title & Description -->
-            <div class="flex items-start justify-between gap-2">
-              <h3 class="font-display text-lg font-bold text-white">${p.name}</h3>
-              <span class="font-display text-base font-extrabold text-accent shrink-0">${p.priceDisplay}</span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">${p.shortDesc}</p>
-          </div>
-
-          <!-- Card Actions -->
-          <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center gap-2.5">
-            <button onclick="openModal('${p.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-surface border border-slate-700 hover:border-accent text-xs font-semibold text-slate-200 hover:text-white transition">
-              View Details
-            </button>
-            <button onclick="addToCart('${p.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-accent/15 border border-accent/35 hover:bg-accent hover:text-surface text-xs font-semibold text-accent transition">
-              + Add to Inquiry
-            </button>
-          </div>
-        </article>
-      `).join("");
-    }
-
-    renderCategories();
-    renderProducts();
-
-    // 3. Quick-View Modal
-    function openModal(productId) {
-      const p = products.find(item => item.id === productId);
-      if (!p) return;
-
-      const modalContent = document.getElementById("modal-content");
-      modalContent.innerHTML = `
-        <div class="flex items-center gap-2 mb-3">
-          <span class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${p.badgeClass}">${p.badge}</span>
-          <span class="text-xs text-slate-400">${p.category}</span>
-        </div>
-
-        <div class="h-40 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center my-4">
-          ${p.svg}
-        </div>
-
-        <div class="flex items-baseline justify-between gap-3">
-          <h3 class="font-display text-2xl font-extrabold text-white">${p.name}</h3>
-          <span class="font-display text-xl font-extrabold text-accent">${p.priceDisplay}</span>
-        </div>
-
-        <p class="text-sm text-slate-300 mt-3 leading-relaxed">${p.fullDesc}</p>
-
-        <div class="mt-4 p-4 rounded-2xl bg-surface border border-slate-800">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">Key Highlights</span>
-          <ul class="space-y-1.5 text-xs text-slate-200">
-            ${p.specs.map(s => `<li class="flex items-center gap-2"><span class="text-emeraldOk">✓</span><span>${s}</span></li>`).join("")}
-          </ul>
-        </div>
-
-        <div class="mt-6 flex flex-col sm:flex-row gap-3">
-          <button onclick="inquireProduct('${p.name.replace(/'/g, "\\'")}'); closeModal();" class="flex-1 py-3 px-4 rounded-xl bg-accent text-surface font-semibold text-sm hover:brightness-110 transition">
-            Inquire About This Product
-          </button>
-          <button onclick="addToCart('${p.id}'); closeModal();" class="py-3 px-4 rounded-xl bg-surface border border-slate-700 text-white font-semibold text-sm hover:border-accent transition">
-            + Add to List
-          </button>
-        </div>
-      `;
-
-      document.getElementById("quick-view-modal").classList.remove("hidden");
-    }
-
-    function closeModal() {
-      document.getElementById("quick-view-modal").classList.add("hidden");
-    }
-
-    document.getElementById("quick-view-modal").addEventListener("click", (e) => {
-      if (e.target.id === "quick-view-modal") closeModal();
+      a.append(h4, p);
+      socialCardsEl.appendChild(a);
     });
 
-    // 4. Inquiry List / Slide-over Drawer
-    function addToCart(productId) {
-      const product = products.find(p => p.id === productId);
-      if (!product) return;
+    // Render Products safely using DOM nodes
+    function renderProducts(filter = "all") {
+      const grid = document.getElementById("product-grid");
+      grid.innerHTML = "";
 
-      const existing = inquiryCart.find(item => item.id === productId);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        inquiryCart.push({ ...product, qty: 1 });
-      }
-      updateCartUI();
-      openDrawer();
-    }
+      const filtered = filter === "all"
+        ? PRODUCTS
+        : PRODUCTS.filter(p => p.category === filter);
 
-    function removeFromCart(productId) {
-      inquiryCart = inquiryCart.filter(item => item.id !== productId);
-      updateCartUI();
-    }
-
-    function updateCartUI() {
-      const badge = document.getElementById("cart-badge");
-      const totalCount = inquiryCart.reduce((sum, item) => sum + item.qty, 0);
-      if (totalCount > 0) {
-        badge.textContent = totalCount;
-        badge.classList.remove("hidden");
-      } else {
-        badge.classList.add("hidden");
-      }
-
-      const itemsContainer = document.getElementById("drawer-items");
-      if (inquiryCart.length === 0) {
-        itemsContainer.innerHTML = `
-          <div class="text-center py-12 px-4 rounded-2xl bg-surface/70 border border-slate-800/80">
-            <p class="text-sm text-slate-400">Your inquiry list is empty.</p>
-            <p class="text-xs text-slate-500 mt-1">Add products from the catalog to request a combined quote.</p>
-          </div>
-        `;
-      } else {
-        itemsContainer.innerHTML = inquiryCart.map(item => `
-          <div class="p-3.5 rounded-2xl bg-surface border border-slate-800 flex items-center justify-between gap-3">
-            <div>
-              <div class="font-semibold text-sm text-white">${item.name}</div>
-              <div class="text-xs text-slate-400 mt-0.5">${item.priceDisplay} × ${item.qty}</div>
-            </div>
-            <button onclick="removeFromCart('${item.id}')" class="text-xs text-rose-400 hover:text-rose-300 font-semibold px-2 py-1">
-              Remove
-            </button>
-          </div>
-        `).join("");
-      }
-
-      const total = inquiryCart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      document.getElementById("drawer-total").textContent = `$${total}`;
-    }
-
-    function openDrawer() {
-      updateCartUI();
-      document.getElementById("inquiry-drawer-backdrop").classList.remove("hidden");
-    }
-
-    function closeDrawer() {
-      document.getElementById("inquiry-drawer-backdrop").classList.add("hidden");
-    }
-
-    document.getElementById("inquiry-drawer-backdrop").addEventListener("click", (e) => {
-      if (e.target.id === "inquiry-drawer-backdrop") closeDrawer();
-    });
-
-    function sendBundleToForm() {
-      closeDrawer();
-      if (inquiryCart.length > 0) {
-        const summary = inquiryCart.map(i => `${i.name} (x${i.qty})`).join(", ");
-        const msgBox = document.getElementById("sender-message");
-        msgBox.value = `Hi! I would like to inquire about the following items: ${summary}.`;
-        subjectSelect.value = inquiryCart[0].name;
-      }
-      document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
-    }
-
-    // Direct "Inquire About This Product" helper
-    function inquireProduct(productName) {
-      subjectSelect.value = productName;
-      const msgBox = document.getElementById("sender-message");
-      if (!msgBox.value.trim()) {
-        msgBox.value = `Hi! I'm interested in learning more about "${productName}". Please share availability and next steps.`;
-      }
-      document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
-    }
-
-    // 5. Contact Form Validation & Confirmation
-    const contactForm = document.getElementById("contact-form");
-    contactForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("sender-name").value.trim();
-      const email = document.getElementById("sender-email").value.trim();
-      const subject = subjectSelect.value;
-      const message = document.getElementById("sender-message").value.trim();
-
-      const errorBanner = document.getElementById("form-error-banner");
-      const successBanner = document.getElementById("form-success-banner");
-
-      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      if (!name || !emailValid || !message) {
-        errorBanner.classList.remove("hidden");
-        successBanner.classList.add("hidden");
+      if (filtered.length === 0) {
+        const empty = document.createElement("p");
+        empty.style.color = "var(--muted)";
+        empty.style.textAlign = "center";
+        empty.style.gridColumn = "1 / -1";
+        empty.style.padding = "2rem 0";
+        empty.textContent = "No products in this category yet.";
+        grid.appendChild(empty);
         return;
       }
 
-      errorBanner.classList.add("hidden");
-      document.getElementById("form-success-text").textContent =
-        `Thanks, ${name}! Your inquiry regarding "${subject}" has been logged. We will reply to ${email} shortly.`;
-      successBanner.classList.remove("hidden");
-      contactForm.reset();
-    });
+      filtered.forEach(p => {
+        const card = document.createElement("article");
+        card.className = "card";
 
-    // 6. Mobile Navigation Toggle
-    const mobileBtn = document.getElementById("mobile-menu-btn");
-    const mobileMenu = document.getElementById("mobile-menu");
-    mobileBtn.addEventListener("click", () => {
-      mobileMenu.classList.toggle("hidden");
-    });
+        const banner = document.createElement("div");
+        banner.className = "card-banner";
+        banner.textContent = p.icon;
 
-    document.querySelectorAll(".mobile-link").forEach(link => {
-      link.addEventListener("click", () => mobileMenu.classList.add("hidden"));
-    });
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+
+        const badge = document.createElement("span");
+        badge.className = "card-badge";
+        badge.textContent = p.badge;
+
+        const price = document.createElement("span");
+        price.className = "card-price";
+        price.textContent = p.price;
+
+        meta.append(badge, price);
+
+        const title = document.createElement("h3");
+        title.textContent = p.title;
+
+        const desc = document.createElement("p");
+        desc.textContent = p.description;
+
+        const link = document.createElement("a");
+        link.className = "card-link";
+        link.href = p.linkUrl;
+        link.textContent = `${p.linkText} →`;
+        if (p.linkUrl.startsWith("http")) {
+          link.target = "_blank";
+        }
+
+        body.append(meta, title, desc, link);
+        card.append(banner, body);
+        grid.appendChild(card);
+      });
+    }
+
+    function filterProducts(category, btnEl) {
+      document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderProducts(category);
+    }
+
+    renderProducts("all");
   </script>
 </body>
 </html>
