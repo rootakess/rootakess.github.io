@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Convert images to PDF in your browser." />
+  <title>Image to PDF — Root Access</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b0f19;
+      --surface: #111827;
+      --border: #26354a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #6ee7b7;
+      --error: #fda4af;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: inherit; }
+
+    header {
+      padding: 1rem max(1rem, calc((100% - 760px) / 2));
+      border-bottom: 1px solid var(--border);
+    }
+
+    header a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    header a:hover { color: var(--accent); }
+
+    main {
+      width: min(100% - 2rem, 680px);
+      margin: 0 auto;
+      padding: 4rem 0;
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(2.2rem, 7vw, 3.5rem);
+      line-height: 1.1;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .intro {
+      margin: 0.8rem 0 2rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .converter {
+      padding: clamp(1rem, 4vw, 2rem);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+
+    .drop-zone {
+      min-height: 180px;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .drop-zone.dragging {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .drop-zone[aria-disabled="true"] { opacity: 0.6; }
+
+    .drop-title { margin: 0; font-weight: 700; }
+    .drop-help { margin: 0.35rem 0 1rem; color: var(--muted); font-size: 0.9rem; }
+
+    .file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .button {
+      min-height: 44px;
+      padding: 0.65rem 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #06121a;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .button:hover:not(:disabled) { filter: brightness(1.08); }
+    .button:disabled { cursor: not-allowed; opacity: 0.5; }
+    .file-input:focus-visible + .button { outline: 3px solid white; outline-offset: 3px; }
+
+    #file-name {
+      margin: 1rem 0 0;
+      overflow-wrap: anywhere;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    #convert-button { width: 100%; margin-top: 1rem; }
+
+    #status {
+      min-height: 1.6em;
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    #status.error { color: var(--error); }
+    #status.success { color: var(--success); }
+
+    .privacy-note {
+      margin: 1.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 600px) {
+      main { padding: 3rem 0; }
+      .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html">← Back to Root Access</a>
+  </header>
+
+  <main>
+    <h1>Image to <span>PDF</span></h1>
+    <p class="intro">Convert one or more images into a PDF.</p>
+
+    <section class="converter" aria-label="Image to PDF converter">
+      <div class="drop-zone" id="drop-zone">
+        <p class="drop-title">Drop image files here</p>
+        <p class="drop-help">or choose one or more from your device</p>
+        <input
+          class="file-input"
+          id="file-input"
+          type="file"
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+          multiple
+          aria-label="Choose image files"
+        />
+        <label class="button" for="file-input">Choose images</label>
+      </div>
+      <p id="file-name" aria-live="polite" hidden></p>
+      <button class="button" id="convert-button" type="button" disabled>Convert to PDF</button>
+      <p id="status" role="status" aria-live="polite">Choose images to get started.</p>
+      <p class="privacy-note">Your images stay on your device. Supports JPG, PNG, and WebP; each image becomes a page, fitted to A4 without cropping. Transparent areas are rendered white.</p>
+    </section>
+  </main>
+
+  <script>
+    const CONFIG = {
+      pdfLibraryUrl: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+      pageMargin: 10,
+      maxCanvasSide: 3600,
+      jpegQuality: 0.94
+    };
+
+    const SUPPORTED_IMAGE = /\.(jpe?g|png|webp)$/i;
+    const fileInput = document.getElementById("file-input");
+    const dropZone = document.getElementById("drop-zone");
+    const fileName = document.getElementById("file-name");
+    const convertButton = document.getElementById("convert-button");
+    const status = document.getElementById("status");
+    let selectedFiles = [];
+    let isConverting = false;
+    let libraryPromise = null;
+
+    function setStatus(message, state = "") {
+      status.textContent = message;
+      status.className = state;
+    }
+
+    function loadLibrary() {
+      if (!libraryPromise) {
+        libraryPromise = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = CONFIG.pdfLibraryUrl;
+          script.onload = () => {
+            if (window.jspdf?.jsPDF) {
+              resolve();
+            } else {
+              reject(new Error("The PDF library did not initialize correctly."));
+            }
+          };
+          script.onerror = () => reject(new Error("Could not load the PDF library. Check your internet connection."));
+          document.head.appendChild(script);
+        });
+      }
+
+      return libraryPromise.catch(error => {
+        libraryPromise = null;
+        throw error;
+      });
+    }
+
+    function updateConvertButton() {
+      convertButton.disabled = selectedFiles.length === 0 || isConverting;
+    }
+
+    function selectFiles(files) {
+      if (!files.length || isConverting) return;
+      fileInput.value = "";
+
+      const invalidFile = files.find(file => !SUPPORTED_IMAGE.test(file.name));
+      if (invalidFile) {
+        selectedFiles = [];
+        fileName.textContent = "";
+        fileName.hidden = true;
+        updateConvertButton();
+        setStatus(`${invalidFile.name} is not a supported image. Choose JPG, PNG, or WebP files.`, "error");
+        return;
+      }
+
+      selectedFiles = files;
+      const names = files.slice(0, 3).map(file => file.name).join(", ");
+      const remaining = files.length - 3;
+      fileName.textContent = files.length === 1
+        ? files[0].name
+        : `${files.length} images selected: ${names}${remaining > 0 ? `, and ${remaining} more` : ""}`;
+      fileName.hidden = false;
+      updateConvertButton();
+      setStatus("Ready to convert.");
+    }
+
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const image = new Image();
+        image.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(image);
+        };
+        image.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error(`Could not read ${file.name}. The image may be damaged or unsupported.`));
+        };
+        image.src = url;
+      });
+    }
+
+    function imageToDataUrl(image, file) {
+      const scale = Math.min(1, CONFIG.maxCanvasSide / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+
+      try {
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Could not prepare an image for PDF conversion.");
+
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const isPng = file.type === "image/png" || /\.png$/i.test(file.name);
+        return {
+          dataUrl: canvas.toDataURL(isPng ? "image/png" : "image/jpeg", CONFIG.jpegQuality),
+          format: isPng ? "PNG" : "JPEG"
+        };
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+    }
+
+    async function convertImages() {
+      if (!selectedFiles.length || isConverting) return;
+
+      const files = [...selectedFiles];
+      isConverting = true;
+      fileInput.disabled = true;
+      dropZone.setAttribute("aria-disabled", "true");
+      updateConvertButton();
+
+      try {
+        setStatus("Loading converter…");
+        await loadLibrary();
+
+        const { jsPDF } = window.jspdf;
+        let pdf = null;
+
+        for (const [index, file] of files.entries()) {
+          setStatus(`Converting image ${index + 1} of ${files.length}…`);
+          const image = await loadImage(file);
+          const pageOrientation = image.naturalWidth > image.naturalHeight ? "landscape" : "portrait";
+
+          if (!pdf) {
+            pdf = new jsPDF({ orientation: pageOrientation, unit: "mm", format: "a4", compress: true });
+          } else {
+            pdf.addPage("a4", pageOrientation);
+          }
+
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const pageHeight = pdf.internal.pageSize.getHeight();
+          const availableWidth = pageWidth - CONFIG.pageMargin * 2;
+          const availableHeight = pageHeight - CONFIG.pageMargin * 2;
+          const scale = Math.min(availableWidth / image.naturalWidth, availableHeight / image.naturalHeight);
+          const width = image.naturalWidth * scale;
+          const height = image.naturalHeight * scale;
+          const x = (pageWidth - width) / 2;
+          const y = (pageHeight - height) / 2;
+          const { dataUrl, format } = imageToDataUrl(image, file);
+
+          pdf.addImage(dataUrl, format, x, y, width, height, undefined, "FAST");
+        }
+
+        const pdfBlob = pdf.output("blob");
+        if (!(pdfBlob instanceof Blob) || pdfBlob.size < 1000) {
+          throw new Error("The generated PDF appears to be empty. Try another image.");
+        }
+        if (await pdfBlob.slice(0, 5).text() !== "%PDF-") {
+          throw new Error("The PDF could not be created correctly. Please try again.");
+        }
+
+        const filename = files.length === 1
+          ? `${files[0].name.replace(/\.[^.]+$/, "") || "image"}.pdf`
+          : `${files[0].name.replace(/\.[^.]+$/, "") || "images"}-and-${files.length - 1}-more.pdf`;
+        const downloadUrl = URL.createObjectURL(pdfBlob);
+        const downloadLink = document.createElement("a");
+        downloadLink.href = downloadUrl;
+        downloadLink.download = filename;
+        downloadLink.click();
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 5000);
+        setStatus("PDF downloaded.", "success");
+      } catch (error) {
+        console.error("Image to PDF conversion failed:", error);
+        setStatus(error instanceof Error ? error.message : "Could not convert these images.", "error");
+      } finally {
+        fileInput.disabled = false;
+        dropZone.removeAttribute("aria-disabled");
+        isConverting = false;
+        updateConvertButton();
+      }
+    }
+
+    fileInput.addEventListener("change", () => selectFiles(Array.from(fileInput.files || [])));
+    convertButton.addEventListener("click", convertImages);
+    dropZone.addEventListener("drop", event => {
+      event.preventDefault();
+      dropZone.classList.remove("dragging");
+      selectFiles(Array.from(event.dataTransfer.files || []));
+    });
+    dropZone.addEventListener("dragenter", event => {
+      event.preventDefault();
+      if (!isConverting) dropZone.classList.add("dragging");
+    });
+    dropZone.addEventListener("dragover", event => event.preventDefault());
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragging"));
+  </script>
+</body>
+</html>
