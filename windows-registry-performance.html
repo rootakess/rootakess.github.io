@@ -208,7 +208,7 @@
 
     .guide-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.9rem;
     }
 
@@ -219,11 +219,6 @@
       border-radius: 12px;
       background: var(--surface);
     }
-
-    .guide-card:has(code),
-    .guide-card:has(kbd),
-    .steps li:has(code),
-    .steps li:has(kbd) { grid-column: 1 / -1; }
 
     .guide-card h3 {
       margin: 0;
@@ -255,7 +250,7 @@
       margin: 0;
       padding: 0;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.9rem;
       list-style: none;
       counter-reset: steps;
