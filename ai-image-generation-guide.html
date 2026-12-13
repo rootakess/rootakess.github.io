@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A practical, beginner-friendly guide to how AI image generation works, writing prompts, choosing settings, editing results, and using images responsibly." />
+  <title>AI Image Generation Guide — Root Access</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b0f19;
+      --surface: #111827;
+      --surface-raised: #151f30;
+      --border: #26354a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --warm: #c4b5fd;
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.1);
+      --success: #6ee7b7;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: var(--accent); }
+
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.92);
+    }
+
+    .header-inner {
+      width: min(100% - 2rem, 1120px);
+      min-height: 64px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      color: var(--text);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .back-link {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    main {
+      width: min(100% - 2rem, 1040px);
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: clamp(3rem, 8vw, 6rem) 0 2.5rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 0.85rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 7vw, 4.3rem);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    h1 span { color: var(--warm); }
+
+    .hero-copy {
+      max-width: 760px;
+      margin: 1rem auto 0;
+      color: #cbd5e1;
+      font-size: 1.08rem;
+    }
+
+    .hero-badges {
+      margin-top: 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+    }
+
+    .hero-badges span {
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .section-nav {
+      margin: 0 0 1.5rem;
+      padding: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .section-nav a {
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      text-decoration: none;
+    }
+
+    .section-nav a:hover {
+      background: var(--surface-raised);
+      color: var(--text);
+    }
+
+    .key-message,
+    .safety-note,
+    .search-panel,
+    .no-results,
+    .sources,
+    .prompt-tool {
+      margin: 0 0 1.5rem;
+      padding: clamp(1rem, 3vw, 1.45rem);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .key-message {
+      border-color: rgba(56, 189, 248, 0.28);
+      background: var(--accent-soft);
+    }
+
+    .safety-note {
+      border-color: rgba(251, 191, 36, 0.34);
+      background: var(--warning-soft);
+      color: #fef3c7;
+    }
+
+    .key-message strong { color: var(--accent); }
+    .safety-note strong { color: var(--warning); }
+
+    .search-panel label,
+    .prompt-tool label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-weight: 700;
+    }
+
+    .search-panel input,
+    .prompt-tool input,
+    .prompt-tool select,
+    .prompt-tool textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.7rem 0.8rem;
+      border: 1px solid #40516a;
+      border-radius: 9px;
+      background: #0d1421;
+      color: var(--text);
+      font: inherit;
+    }
+
+    .prompt-tool textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .search-panel input::placeholder,
+    .prompt-tool input::placeholder,
+    .prompt-tool textarea::placeholder { color: #8290a4; }
+
+    #result-count,
+    .field-help,
+    .tool-note,
+    .status-message {
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .guide-section {
+      margin: 0 0 2.75rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    .section-heading {
+      margin: 0 0 0.25rem;
+      font-size: clamp(1.45rem, 4vw, 1.9rem);
+      letter-spacing: -0.02em;
+    }
+
+    .section-description {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .guide-grid,
+    .process-list,
+    .study-plan {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.9rem;
+    }
+
+    .guide-card,
+    .process-step,
+    .study-plan li {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .guide-card h3,
+    .process-step h3 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .guide-card p,
+    .process-step p {
+      margin: 0.45rem 0 0;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+    }
+
+    .guide-card ul,
+    .guide-card ol {
+      margin: 0.55rem 0 0;
+      padding-left: 1.25rem;
+      color: #cbd5e1;
+    }
+
+    .guide-card li + li { margin-top: 0.3rem; }
+
+    .process-list,
+    .study-plan {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: process;
+    }
+
+    .process-step {
+      counter-increment: process;
+    }
+
+    .process-step::before {
+      content: "STEP " counter(process, decimal-leading-zero);
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .study-plan {
+      counter-reset: study;
+    }
+
+    .study-plan li {
+      counter-increment: study;
+    }
+
+    .study-plan li::before {
+      content: "SESSION " counter(study, decimal-leading-zero);
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--warm);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .formula {
+      margin: 0.8rem 0 0;
+      padding: 0.85rem 1rem;
+      overflow-wrap: anywhere;
+      border: 1px solid #26354a;
+      border-radius: 9px;
+      background: #080d16;
+      color: #bae6fd;
+      font: 0.95rem/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    code {
+      padding: 0.08rem 0.3rem;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.08);
+      color: #e2e8f0;
+      font: 0.92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .prompt-tool h2 {
+      margin: 0 0 0.25rem;
+      font-size: clamp(1.45rem, 4vw, 1.9rem);
+    }
+
+    .tool-intro {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: 0.9rem;
+    }
+
+    .field--wide { grid-column: 1 / -1; }
+
+    .field-help {
+      display: block;
+      margin-top: 0.3rem;
+    }
+
+    .button-row {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid #40516a;
+      border-radius: 9px;
+      background: var(--surface-raised);
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .button-primary {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .output-grid {
+      margin-top: 1.2rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.9rem;
+    }
+
+    .output-panel {
+      min-width: 0;
+      padding: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0d1421;
+    }
+
+    .output-panel h3 {
+      margin: 0 0 0.55rem;
+      font-size: 0.98rem;
+    }
+
+    .output-panel textarea {
+      min-height: 108px;
+      background: #080d16;
+    }
+
+    .output-panel .button-row { margin-top: 0.6rem; }
+    .output-panel button { min-height: 38px; font-size: 0.9rem; }
+
+    .no-results { color: var(--muted); }
+    [hidden] { display: none !important; }
+
+    .sources h2 {
+      margin: 0 0 0.55rem;
+      font-size: 1.3rem;
+    }
+
+    .sources p { color: var(--muted); }
+
+    .sources ul {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    .sources li + li { margin-top: 0.45rem; }
+
+    .sources a { overflow-wrap: anywhere; }
+
+    footer {
+      padding: 1.5rem 1rem 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 560px) {
+      .header-inner {
+        min-height: 60px;
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.1rem;
+      }
+
+      .field--wide { grid-column: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">Root Access</a>
+      <a class="back-link" href="index.html">← Back to all tools and guides</a>
+    </div>
+  </header>
+
+  <main>
+    <header class="hero">
+      <span class="eyebrow">Creative technology guide</span>
+      <h1>AI Image <span>Generation</span></h1>
+      <p class="hero-copy">
+        Learn what happens between a prompt and a picture, build clearer prompts,
+        compare editing workflows, and check the result before you share it.
+      </p>
+      <div class="hero-badges" aria-label="Guide features">
+        <span>Beginner friendly</span>
+        <span>Interactive prompt builder</span>
+        <span>No account or API key needed</span>
+      </div>
+    </header>
+
+    <nav class="section-nav" aria-label="Guide sections">
+      <a href="#start">Start here</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#prompt-builder">Prompt builder</a>
+      <a href="#settings">Settings</a>
+      <a href="#editing">Editing</a>
+      <a href="#responsible-use">Responsible use</a>
+      <a href="#glossary">Glossary</a>
+      <a href="#study-plan">Study plan</a>
+      <a href="#sources">Sources</a>
+    </nav>
+
+    <aside class="key-message">
+      <strong>In one sentence:</strong> an image model turns learned visual
+      patterns and your instructions into a new image; it does not understand
+      the scene exactly as a person does, so review the output.
+    </aside>
+
+    <aside class="safety-note">
+      <strong>Before uploading an image:</strong> check that you have permission
+      to use it, that the people pictured have consented where appropriate, and
+      that the service's privacy and retention terms suit the material.
+    </aside>
+
+    <section class="search-panel" aria-label="Search this guide">
+      <label for="guide-search">Find a topic</label>
+      <input id="guide-search" type="search" placeholder="Try “seed”, “inpainting”, “copyright”, or “lighting”" autocomplete="off" />
+      <p id="result-count" role="status" aria-live="polite">Search filters guide cards and glossary entries.</p>
+    </section>
+
+    <div id="guide-content">
+      <section class="guide-section" id="start" data-filter-section>
+        <h2 class="section-heading">Start here</h2>
+        <p class="section-description">A simple map of the subject before you dive into model settings.</p>
+        <div class="guide-grid">
+          <article class="guide-card" data-searchable>
+            <h3>What image generation means</h3>
+            <p>
+              A generative model produces new visual output from instructions,
+              reference images, or both. The result is a prediction shaped by
+              the model, its training, your inputs, and the settings you choose.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Training versus generating</h3>
+            <p>
+              Training adjusts a model using data and a learning objective.
+              Generation is the later process of using the trained model to
+              create an output. Most users of an image app are generating, not
+              training a model.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Why results vary</h3>
+            <p>
+              A prompt is guidance, not a guarantee. Models can interpret
+              relationships, counts, small text, perspective, and unusual
+              details incorrectly. Generate alternatives and inspect the one
+              you plan to use.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Not every image model is the same</h3>
+            <p>
+              Diffusion is a widely used approach and is the main example in
+              this guide. Commercial image systems may use different or
+              combined architectures, so their controls and behavior are not
+              always interchangeable.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide-section" id="how-it-works" data-filter-section>
+        <h2 class="section-heading">How a diffusion image is made</h2>
+        <p class="section-description">
+          A useful mental model is “start with noise, then repeatedly shape it
+          toward the request.” Latent diffusion does much of this work in a
+          compressed representation rather than directly on every output pixel.
+        </p>
+        <ol class="process-list">
+          <li class="process-step" data-searchable>
+            <h3>Read the prompt</h3>
+            <p>
+              A text encoder converts words into numerical representations.
+              These condition the image model, helping it associate concepts
+              such as “yellow raincoat,” “foggy harbor,” and “wide shot.”
+            </p>
+          </li>
+          <li class="process-step" data-searchable>
+            <h3>Start from noise</h3>
+            <p>
+              Text-to-image diffusion typically starts from a random noisy
+              image representation. A seed can choose the initial noise so an
+              experiment is easier to repeat in the same model setup.
+            </p>
+          </li>
+          <li class="process-step" data-searchable>
+            <h3>Denoise in steps</h3>
+            <p>
+              A denoising network estimates what to remove at each step. A
+              scheduler controls how those steps move from noisy toward
+              structured. Prompt conditioning steers the process; it does not
+              guarantee exact object placement.
+            </p>
+          </li>
+          <li class="process-step" data-searchable>
+            <h3>Decode and inspect</h3>
+            <p>
+              In latent diffusion, a decoder converts the final latent
+              representation into pixels. The image is then rendered or saved.
+              Inspect details and make targeted edits rather than assuming
+              every element is correct.
+            </p>
+          </li>
+        </ol>
+        <div class="formula" role="img" aria-label="Text prompt and random noise guide repeated denoising steps, followed by decoding to an image">
+          prompt + starting noise → repeated denoising → decoded image
+        </div>
+      </section>
+
+      <section class="guide-section" id="workflow" data-filter-section>
+        <h2 class="section-heading">A reliable creation workflow</h2>
+        <p class="section-description">Change one important thing at a time so you can learn what improved the result.</p>
+        <div class="guide-grid">
+          <article class="guide-card" data-searchable>
+            <h3>1. Define the job</h3>
+            <p>Write down the image's audience, purpose, destination, and required shape before choosing a style.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>2. Describe the scene</h3>
+            <p>Name the main subject, what it is doing, where it is, and the most important visual relationship.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>3. Set composition and mood</h3>
+            <p>Add framing, point of view, lighting, palette, and medium only when they help communicate the idea.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>4. Generate a small set</h3>
+            <p>Compare a few candidates. Keep the prompt and settings stable while you decide which composition is closest.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>5. Refine one issue</h3>
+            <p>Change one phrase or use a local edit for one area. Avoid rewriting the entire prompt when just one detail is wrong.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>6. Save a useful record</h3>
+            <p>For work you may need to reproduce, record the prompt, model or service, version, settings, seed if available, and any edits.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="prompt-tool" id="prompt-builder" aria-labelledby="prompt-builder-title">
+        <h2 id="prompt-builder-title">Interactive prompt builder</h2>
+        <p class="tool-intro">
+          Fill in only the details that matter. This tool assembles text in your
+          browser; it does not generate an image, upload your prompt, or need an
+          API key.
+        </p>
+        <form id="prompt-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="prompt-subject">Main subject *</label>
+              <input id="prompt-subject" name="subject" data-prompt-field placeholder="e.g. a small red sailboat" autocomplete="off" required />
+              <span class="field-help">Start with the thing the viewer should notice first.</span>
+            </div>
+            <div class="field">
+              <label for="prompt-action">Action or state</label>
+              <input id="prompt-action" name="action" data-prompt-field placeholder="e.g. resting on calm water" autocomplete="off" />
+            </div>
+            <div class="field field--wide">
+              <label for="prompt-setting">Setting and context</label>
+              <input id="prompt-setting" name="setting" data-prompt-field placeholder="e.g. a quiet coastal bay at sunrise" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="prompt-composition">Composition</label>
+              <select id="prompt-composition" name="composition" data-prompt-field>
+                <option value="">Choose if useful</option>
+                <option>Centered subject with generous negative space</option>
+                <option>Wide establishing shot</option>
+                <option>Close-up with shallow depth of field</option>
+                <option>Three-quarter view at eye level</option>
+                <option>Isometric view with clear geometry</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prompt-medium">Visual medium</label>
+              <select id="prompt-medium" name="medium" data-prompt-field>
+                <option value="">Choose if useful</option>
+                <option>Natural editorial photography</option>
+                <option>Soft watercolor illustration</option>
+                <option>Clean vector illustration</option>
+                <option>Detailed clay miniature</option>
+                <option>Simple paper-cut collage</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prompt-lighting">Lighting</label>
+              <select id="prompt-lighting" name="lighting" data-prompt-field>
+                <option value="">Choose if useful</option>
+                <option>Soft morning window light</option>
+                <option>Overcast diffused daylight</option>
+                <option>Warm golden-hour light</option>
+                <option>Soft studio lighting with gentle shadows</option>
+                <option>Low-key lighting with a subtle rim light</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prompt-palette">Palette or color mood</label>
+              <input id="prompt-palette" name="palette" data-prompt-field placeholder="e.g. muted teal, cream, and coral" autocomplete="off" />
+            </div>
+            <div class="field field--wide">
+              <label for="prompt-details">Required details or constraints</label>
+              <textarea id="prompt-details" name="details" data-prompt-field placeholder="e.g. one boat only; leave clear space in the upper-left for a title"></textarea>
+              <span class="field-help">Put essential requirements before decorative details.</span>
+            </div>
+            <div class="field field--wide">
+              <label for="prompt-avoid">Things to avoid (optional)</label>
+              <textarea id="prompt-avoid" name="avoid" data-prompt-field placeholder="e.g. extra boats, logos, lettering, cropped subject"></textarea>
+              <span class="field-help">Negative-prompt fields are tool-specific. If your tool has one, paste this there; otherwise phrase important needs positively.</span>
+            </div>
+          </div>
+          <div class="button-row">
+            <button class="button-primary" type="button" data-example="product">Load a product-photo example</button>
+            <button type="reset">Clear fields</button>
+          </div>
+        </form>
+
+        <div class="output-grid">
+          <section class="output-panel" aria-labelledby="prompt-output-title">
+            <h3 id="prompt-output-title">Prompt</h3>
+            <textarea id="prompt-output" readonly aria-label="Generated prompt" placeholder="Your prompt will appear here when you add a subject."></textarea>
+            <div class="button-row">
+              <button class="button-primary" type="button" data-copy-output="prompt-output">Copy prompt</button>
+            </div>
+          </section>
+          <section class="output-panel" aria-labelledby="avoid-output-title">
+            <h3 id="avoid-output-title">Optional exclusions</h3>
+            <textarea id="avoid-output" readonly aria-label="Generated exclusions" placeholder="Your optional exclusions will appear here."></textarea>
+            <div class="button-row">
+              <button type="button" data-copy-output="avoid-output">Copy exclusions</button>
+            </div>
+          </section>
+        </div>
+        <p id="prompt-status" class="status-message" role="status" aria-live="polite">
+          The prompt builder runs locally in this page.
+        </p>
+      </section>
+
+      <section class="guide-section" id="prompt-craft" data-filter-section>
+        <h2 class="section-heading">Write prompts that communicate</h2>
+        <p class="section-description">A useful prompt is a compact creative brief, not a pile of magic keywords.</p>
+        <div class="guide-grid">
+          <article class="guide-card" data-searchable>
+            <h3>A practical prompt recipe</h3>
+            <p>
+              <strong>Subject + action + setting + composition + medium +
+              lighting + palette + essential constraints.</strong> Begin with
+              the most important information. Add detail when it narrows the
+              result in a useful way.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Example: product image</h3>
+            <p>
+              A handmade blue ceramic cup on a pale limestone table, soft
+              window light from the left, three-quarter product view, quiet
+              shadows, warm neutral palette, clean background, no logo or
+              lettering.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Example: educational illustration</h3>
+            <p>
+              Isometric illustration of a small rooftop garden after rain,
+              raised beds, water barrel, herbs and leafy greens, simple
+              geometric shapes, limited green and terracotta palette, leave
+              clear empty space for labels; add accurate labels afterward.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Ask for clear relationships</h3>
+            <p>
+              “A red umbrella held above the child” is more specific than
+              “child, red umbrella.” If placement matters, state what is in the
+              foreground, background, left, right, or center.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Be careful with small text</h3>
+            <p>
+              Image models may invent, misspell, or distort lettering. If the
+              words must be exact, ask for a clean area and add the text in a
+              design tool, or choose a model with documented text-rendering
+              support and proofread every character.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Describe visual qualities, not just labels</h3>
+            <p>
+              Instead of a long list of artist names, describe concrete
+              qualities: line weight, material, palette, contrast, lighting,
+              and composition. This also makes the brief easier to review and
+              adapt.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide-section" id="settings" data-filter-section>
+        <h2 class="section-heading">Settings that change the result</h2>
+        <p class="section-description">Names and ranges vary by service and model. Check the documentation for the tool you are using.</p>
+        <div class="guide-grid">
+          <article class="guide-card" data-searchable>
+            <h3>Aspect ratio and size</h3>
+            <p>
+              Choose a shape that fits the destination: square for a profile
+              tile, portrait for a story, landscape for a banner. Larger output
+              may cost more time or compute and does not automatically improve
+              composition.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Seed</h3>
+            <p>
+              A seed selects a starting random state in many diffusion
+              pipelines. It can help compare prompt edits, but results may
+              still change across model versions, schedulers, hardware, or
+              software.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Steps and scheduler</h3>
+            <p>
+              Steps describe denoising iterations; a scheduler determines how
+              the model moves through them. More steps are not always better.
+              Use the model's recommended range and compare at the intended
+              output size.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Guidance scale</h3>
+            <p>
+              Some diffusion tools expose a guidance scale that affects how
+              strongly text conditioning steers generation. Excessive
+              guidance can introduce artifacts or an unnatural look. This
+              setting may be absent or work differently in other systems.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Negative prompt</h3>
+            <p>
+              Some tools accept a separate list of unwanted elements. Support
+              and behavior vary; a negative prompt is not a universal control
+              and cannot guarantee that something will be excluded.
+            </p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Model and version</h3>
+            <p>
+              Different models interpret the same prompt differently. Record
+              the exact model and version for important work, and check its
+              license, intended use, privacy terms, and supported settings.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide-section" id="editing" data-filter-section>
+        <h2 class="section-heading">Generate, edit, and control</h2>
+        <p class="section-description">Choose the workflow that gives you enough control without making the task harder than it needs to be.</p>
+        <div class="guide-grid">
+          <article class="guide-card" data-searchable>
+            <h3>Text-to-image</h3>
+            <p>Start from a text description when you have an idea but no source image. Useful for concepts, backgrounds, mood boards, and original illustrations.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Image-to-image</h3>
+            <p>Supply an image as a starting point and ask for a transformation. A strength or denoising control, when available, often balances preserving the source against changing it.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Inpainting</h3>
+            <p>Mask a local region and describe the replacement. Keep the requested change narrow, and inspect the boundary where the edit meets the original image.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Outpainting</h3>
+            <p>Extend a canvas beyond its original edges. Describe how the scene continues and check that perspective, light, and repeating patterns remain coherent.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Reference and structure controls</h3>
+            <p>Some systems accept reference images, pose maps, depth, edges, or layout guides. Use images you have rights to use and follow the selected tool's rules for uploads.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Upscaling</h3>
+            <p>Upscaling increases pixel dimensions, sometimes by inventing texture. Compare details at actual viewing size; larger files can make fabricated detail look more convincing.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide-section" id="choose-tool" data-filter-section>
+        <h2 class="section-heading">Choose a way to generate</h2>
+        <p class="section-description">There is no single best tool for every job. Compare workflow, privacy, licensing, quality, and cost.</p>
+        <div class="guide-grid">
+          <article class="guide-card" data-searchable>
+            <h3>Hosted creative app</h3>
+            <p>Good for quick experiments and guided editing. Review account requirements, image retention, commercial-use terms, and export limits before using sensitive or paid-project material.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Hosted API</h3>
+            <p>Useful when image generation is part of an application or repeatable workflow. Keep credentials on a trusted server, set spending limits, validate inputs, and follow the provider's safety rules.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Local or open-weight model</h3>
+            <p>Can offer more control over files and settings, but may require a capable GPU, storage, updates, and careful setup. “Open weights” does not automatically mean unrestricted use; read the model license.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Keep keys out of browser code</h3>
+            <p>Never place a private API key in client-side HTML or JavaScript. Anyone who can load the page can inspect its source. Use a protected server component if you later add a real generation API.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide-section" id="responsible-use" data-filter-section>
+        <h2 class="section-heading">Review before you publish</h2>
+        <p class="section-description">Creative quality is only one part of a publishable image.</p>
+        <div class="guide-grid">
+          <article class="guide-card" data-searchable>
+            <h3>Check visual accuracy</h3>
+            <p>Inspect hands, faces, shadows, reflections, repeated objects, text, logos, and object connections. For diagrams, medicine, safety, or news, verify every factual detail against reliable sources.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Respect people and privacy</h3>
+            <p>Do not create deceptive, harassing, or non-consensual depictions of real people. Avoid uploading private photos or confidential documents unless you have permission and understand the service's data handling.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Check rights and terms</h3>
+            <p>Model terms, source-image rights, output terms, and copyright rules are separate questions. They can depend on the tool, jurisdiction, and human contributions. Get qualified advice for consequential commercial use.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Be transparent when it matters</h3>
+            <p>Follow platform, employer, client, and local disclosure rules. For evidence-sensitive contexts, make clear when an image is synthetic or substantially edited.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Understand provenance credentials</h3>
+            <p>Content Credentials can record information about an image's origin and edits. They can help inspect provenance, but they do not prove that the depicted event is true; missing credentials do not by themselves prove an image is fake.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Keep a production note</h3>
+            <p>For commissioned or collaborative work, save the brief, prompt, source-image permissions, model/version, meaningful human edits, and approvals alongside the final export.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide-section" id="glossary" data-filter-section>
+        <h2 class="section-heading">Glossary</h2>
+        <p class="section-description">Common terms, in plain language. Provider-specific interfaces may use different names.</p>
+        <div class="guide-grid">
+          <article class="guide-card" data-searchable>
+            <h3>Prompt</h3>
+            <p>The text, image, or combined instruction supplied to guide generation or editing.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Latent</h3>
+            <p>A compressed numerical representation of image information. Latent diffusion works in this space before decoding the result into pixels.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Denoising</h3>
+            <p>The repeated prediction and removal of noise used by diffusion models to move from an initial noisy state toward a structured result.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Seed</h3>
+            <p>A number used to initialize random generation in many tools. Helpful for controlled comparisons, but not a promise of identical results across different setups.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Scheduler or sampler</h3>
+            <p>A method for choosing the sequence of denoising steps. Names and behavior depend on the model software.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Guidance</h3>
+            <p>A control, in some diffusion systems, for how strongly the prompt conditions generation. Very high values can reduce image quality.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Inpainting and outpainting</h3>
+            <p>Inpainting changes a selected area; outpainting extends the image beyond its current canvas.</p>
+          </article>
+          <article class="guide-card" data-searchable>
+            <h3>Content provenance</h3>
+            <p>Information about where a digital asset came from and what edits or processes were recorded in its history.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide-section" id="study-plan" data-filter-section>
+        <h2 class="section-heading">A one-week learning plan</h2>
+        <p class="section-description">Use any image tool you have access to. The goal is to learn the workflow, not chase one perfect prompt.</p>
+        <ol class="study-plan">
+          <li class="guide-card" data-searchable><strong>Day 1 — Describe:</strong> Make three prompts for the same subject, changing only the setting.</li>
+          <li class="guide-card" data-searchable><strong>Day 2 — Compose:</strong> Compare close-up, wide, and centered framing with the same prompt.</li>
+          <li class="guide-card" data-searchable><strong>Day 3 — Iterate:</strong> Keep one result and rewrite only the detail that is wrong.</li>
+          <li class="guide-card" data-searchable><strong>Day 4 — Edit:</strong> Try an image edit or local mask using a permitted source image.</li>
+          <li class="guide-card" data-searchable><strong>Day 5 — Settings:</strong> If available, compare seeds or guidance while holding other controls steady.</li>
+          <li class="guide-card" data-searchable><strong>Day 6 — Verify:</strong> Proofread text, check visual claims, and review licensing and privacy terms.</li>
+          <li class="guide-card" data-searchable><strong>Day 7 — Document:</strong> Save your prompt, tool/version, settings, edit notes, and final export.</li>
+        </ol>
+      </section>
+    </div>
+
+    <p class="no-results" id="no-results" hidden>No matching topics. Try a shorter search term.</p>
+
+    <section class="sources" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources and further reading</h2>
+      <p>This guide summarizes primary technical papers, official product documentation, and standards. Model features and terms change; check the current documentation for your selected tool.</p>
+      <ul>
+        <li><a href="https://huggingface.co/docs/diffusers/main/en/using-diffusers/conditional_image_generation" target="_blank" rel="noopener noreferrer">Hugging Face Diffusers: Text-to-image</a> — diffusion steps, model settings, and reproducibility concepts.</li>
+        <li><a href="https://huggingface.co/docs/diffusers/main/en/using-diffusers/img2img" target="_blank" rel="noopener noreferrer">Hugging Face Diffusers: Image-to-image</a> — starting images, strength, guidance, and negative prompts.</li>
+        <li><a href="https://arxiv.org/abs/2112.10752" target="_blank" rel="noopener noreferrer">Rombach et al., High-Resolution Image Synthesis with Latent Diffusion Models</a> — peer-reviewed conference paper describing latent diffusion.</li>
+        <li><a href="https://developers.openai.com/api/docs/guides/image-generation" target="_blank" rel="noopener noreferrer">OpenAI: Image generation guide</a> — current image generation and editing API concepts.</li>
+        <li><a href="https://ai.google.dev/gemini-api/docs/image-generation" target="_blank" rel="noopener noreferrer">Google AI: Image generation</a> — current Gemini image generation and editing documentation.</li>
+        <li><a href="https://spec.c2pa.org/specifications/specifications/2.2/explainer/Explainer.html" target="_blank" rel="noopener noreferrer">C2PA: Content Credentials explainer</a> — provenance goals, concepts, and limitations.</li>
+        <li><a href="https://www.copyright.gov/ai/" target="_blank" rel="noopener noreferrer">U.S. Copyright Office: Copyright and Artificial Intelligence</a> — reports and guidance; copyright rules vary by jurisdiction.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    Educational material only. Review the terms, privacy policy, model license, and local requirements for the tool you use.
+  </footer>
+
+  <script>
+    const searchInput = document.getElementById("guide-search");
+    const resultCount = document.getElementById("result-count");
+    const noResults = document.getElementById("no-results");
+    const searchableCards = Array.from(document.querySelectorAll("[data-searchable]"));
+    const filterSections = Array.from(document.querySelectorAll("[data-filter-section]"));
+
+    function filterGuide() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      let visibleCount = 0;
+
+      searchableCards.forEach(card => {
+        const matches = card.textContent.toLocaleLowerCase().includes(query);
+        card.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      filterSections.forEach(section => {
+        section.hidden = !section.querySelector("[data-searchable]:not([hidden])");
+      });
+
+      resultCount.textContent = query
+        ? `${visibleCount} ${visibleCount === 1 ? "topic" : "topics"} found`
+        : `${visibleCount} searchable topics available`;
+      noResults.hidden = visibleCount > 0;
+    }
+
+    const promptForm = document.getElementById("prompt-form");
+    const promptOutput = document.getElementById("prompt-output");
+    const avoidOutput = document.getElementById("avoid-output");
+    const promptStatus = document.getElementById("prompt-status");
+
+    function getPromptField(name) {
+      return promptForm.elements.namedItem(name).value.trim();
+    }
+
+    function updatePrompt() {
+      const subject = getPromptField("subject");
+      const promptParts = [
+        subject,
+        getPromptField("action"),
+        getPromptField("setting"),
+        getPromptField("composition"),
+        getPromptField("medium"),
+        getPromptField("lighting"),
+        getPromptField("palette"),
+        getPromptField("details")
+      ].filter(Boolean);
+
+      promptOutput.value = promptParts.join(", ");
+      avoidOutput.value = getPromptField("avoid");
+      promptStatus.textContent = promptOutput.value
+        ? "Prompt ready. Review it and adapt it to your image tool."
+        : "Add a subject to start building a prompt.";
+    }
+
+    const promptExamples = {
+      product: {
+        subject: "A handmade blue ceramic cup",
+        action: "resting on a pale limestone table",
+        setting: "a quiet sunlit studio",
+        composition: "Three-quarter view at eye level",
+        medium: "Natural editorial photography",
+        lighting: "Soft morning window light",
+        palette: "warm cream, muted blue, and soft gray",
+        details: "clean background, gentle shadows, no logo or lettering",
+        avoid: "extra cups, clutter, text, watermark"
+      }
+    };
+
+    searchInput.addEventListener("input", filterGuide);
+    promptForm.addEventListener("submit", event => event.preventDefault());
+    promptForm.addEventListener("input", updatePrompt);
+    promptForm.addEventListener("change", updatePrompt);
+    promptForm.addEventListener("reset", () => requestAnimationFrame(updatePrompt));
+
+    document.querySelectorAll("[data-example]").forEach(button => {
+      button.addEventListener("click", () => {
+        const example = promptExamples[button.dataset.example];
+        if (!example) return;
+
+        Object.entries(example).forEach(([name, value]) => {
+          promptForm.elements.namedItem(name).value = value;
+        });
+        updatePrompt();
+      });
+    });
+
+    document.querySelectorAll("[data-copy-output]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const output = document.getElementById(button.dataset.copyOutput);
+        const text = output.value.trim();
+
+        if (!text) {
+          promptStatus.textContent = "There is no text to copy yet.";
+          return;
+        }
+
+        try {
+          if (!navigator.clipboard?.writeText) throw new Error("Clipboard access is unavailable.");
+          await navigator.clipboard.writeText(text);
+          promptStatus.textContent = "Copied to clipboard.";
+        } catch {
+          output.focus();
+          output.select();
+          promptStatus.textContent = "Clipboard access is unavailable; the text is selected so you can copy it manually.";
+        }
+      });
+    });
+
+    filterGuide();
+    updatePrompt();
+  </script>
+</body>
+</html>
