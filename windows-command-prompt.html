@@ -196,7 +196,7 @@
 
     .command-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
       gap: 0.9rem;
     }
 
@@ -207,6 +207,8 @@
       border-radius: 12px;
       background: var(--surface);
     }
+
+    .command-card:has(pre) { grid-column: 1 / -1; }
 
     .command-card h3 {
       margin: 0;
@@ -221,9 +223,12 @@
 
     .command-card pre {
       position: relative;
+      width: 100%;
+      max-width: 100%;
+      max-height: min(18rem, 70vw);
       margin: 0;
       padding: 2.55rem 0.8rem 0.7rem;
-      overflow-x: auto;
+      overflow: auto;
       border: 1px solid #26354a;
       border-radius: 8px;
       background: #080d16;
