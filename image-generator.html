@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Create and download AI-generated images with a free, anonymous community service. No account or personal API key required." />
+  <meta name="description" content="Create and download AI-generated images using available providers, with clear queue, privacy, and cost information." />
   <meta name="theme-color" content="#0b1020" />
   <title>AI Image Generator — Root Access</title>
   <style>
@@ -486,16 +486,16 @@
 
   <main>
     <section class="hero" aria-labelledby="page-title">
-      <span class="eyebrow">Free AI image studio</span>
+      <span class="eyebrow">AI image studio</span>
       <h1 id="page-title">Turn an idea into an image.</h1>
-      <p>Describe what you want to see, choose an image shape, and generate. No account or personal API key is needed; images are created by the AI Horde volunteer community.</p>
+      <p>Describe what you want to see and choose an image shape. The page checks configured providers when it opens and selects the highest-priority available option.</p>
     </section>
 
     <aside class="privacy-notice" aria-labelledby="privacy-title">
       <div class="privacy-icon" aria-hidden="true">!</div>
       <div>
-        <h2 id="privacy-title">Important privacy notice</h2>
-        <p>Your prompt is sent to AI Horde and processed by its volunteer workers. Anonymous generations are shared with LAION for dataset improvement. Prompts and images are not private—do not submit personal or confidential information.</p>
+        <h2 id="privacy-title">Provider privacy notice</h2>
+        <p id="privacy-message">Checking provider availability…</p>
       </div>
     </aside>
 
@@ -507,6 +507,14 @@
         </div>
 
         <form id="generator-form">
+          <div class="field">
+            <label for="provider-select">Image provider</label>
+            <select id="provider-select" disabled>
+              <option>Checking available providers…</option>
+            </select>
+            <p class="field-hint" id="provider-info">The page selects the first available provider automatically.</p>
+          </div>
+
           <div class="field">
             <label for="prompt">Image prompt</label>
             <textarea id="prompt" name="prompt" maxlength="1000" required placeholder="Example: A tiny glass greenhouse on a rainy city rooftop at night, warm lights glowing inside, cinematic digital painting"></textarea>
@@ -532,7 +540,7 @@
 
           <div class="consent">
             <input id="privacy-consent" name="privacy-consent" type="checkbox" required />
-            <label for="privacy-consent">I understand that my prompt goes to AI Horde and that anonymous generated images are shared with LAION for dataset improvement. I will not enter personal or confidential information.</label>
+            <label for="privacy-consent" id="consent-label">Confirm the provider's privacy and cost notice before generating.</label>
           </div>
 
           <button class="generate-button" id="generate-button" type="submit">
@@ -566,28 +574,39 @@
             </div>
           </div>
         </div>
-        <p class="queue-note">This generator allows evaluating workers as well as trusted workers to improve availability; results may vary. Anonymous requests still have lower queue priority, so wait times can be unpredictable.</p>
+        <p class="queue-note" id="queue-note">Provider availability and wait times can vary.</p>
       </section>
     </div>
   </main>
 
   <footer>
-    This tool uses the <a href="https://aihorde.net/api/swagger.json" target="_blank" rel="noopener noreferrer">AI Horde API</a>. Generated content is provided by third-party volunteer workers.
+    Provider discovery is defined in <a href="image-generator-providers.js">the provider registry</a>; research and sources are in <a href="image-generator-provider-research.md">the provider research file</a>.
   </footer>
 
+  <script src="image-generator-providers.js"></script>
   <script>
     (() => {
-      const API_BASE = "https://aihorde.net/api/v2";
-      const ANONYMOUS_API_KEY = "0000000000";
+      const HORDE_API_BASE = "https://aihorde.net/api/v2";
+      const HORDE_ANONYMOUS_KEY = "0000000000";
       const CLIENT_AGENT = "RootAccessImageStudio:1.0:rootakess.github.io";
       const POLL_INTERVAL_MS = 4000;
-      const REQUEST_TIMEOUT_MS = 9 * 60 * 1000;
+      const HORDE_REQUEST_TIMEOUT_MS = 9 * 60 * 1000;
+      const FAL_REQUEST_TIMEOUT_MS = 20 * 60 * 1000;
+      const providers = Array.isArray(window.IMAGE_GENERATOR_PROVIDERS)
+        ? window.IMAGE_GENERATOR_PROVIDERS
+        : [];
 
       const form = document.getElementById("generator-form");
       const promptInput = document.getElementById("prompt");
       const count = document.getElementById("character-count");
       const consent = document.getElementById("privacy-consent");
+      const consentLabel = document.getElementById("consent-label");
       const generateButton = document.getElementById("generate-button");
+      const providerSelect = document.getElementById("provider-select");
+      const providerInfo = document.getElementById("provider-info");
+      const privacyTitle = document.getElementById("privacy-title");
+      const privacyMessage = document.getElementById("privacy-message");
+      const queueNote = document.getElementById("queue-note");
       const statusBox = document.getElementById("generation-status");
       const statusMessage = document.getElementById("status-message");
       const statusSpinner = document.getElementById("status-spinner");
@@ -597,7 +616,9 @@
       const downloadLink = document.getElementById("download-link");
       const seedLabel = document.getElementById("seed-label");
 
-      let activeRequestId = null;
+      let availableProviders = [];
+      let selectedProvider = null;
+      let activeRequest = null;
 
       function setStatus(message, state, isBusy) {
         statusMessage.textContent = message;
@@ -606,25 +627,13 @@
       }
 
       function finishRequest(message, state) {
-        activeRequestId = null;
-        generateButton.disabled = false;
+        activeRequest = null;
+        generateButton.disabled = !selectedProvider;
+        providerSelect.disabled = availableProviders.length < 2;
         setStatus(message, state, false);
       }
 
-      async function requestJson(path, options = {}) {
-        let response;
-        try {
-          response = await fetch(`${API_BASE}${path}`, {
-            ...options,
-            headers: {
-              "Client-Agent": CLIENT_AGENT,
-              ...(options.headers || {})
-            }
-          });
-        } catch {
-          throw new Error("Could not reach AI Horde. Check your internet connection and try again.");
-        }
-
+      async function readResponse(response, providerName) {
         const responseText = await response.text();
         let data = {};
         if (responseText) {
@@ -637,24 +646,156 @@
 
         if (!response.ok) {
           if (response.status === 429) {
-            throw new Error("AI Horde is receiving too many requests right now. Wait a little and try again.");
+            throw new Error(`${providerName} is limiting requests. Wait a little and try again.`);
           }
-          if (response.status === 503) {
-            throw new Error("AI Horde is temporarily unavailable for maintenance. Please try again later.");
-          }
-          throw new Error(data.message || data.rc || `AI Horde returned an error (${response.status}).`);
+          throw new Error(data.error || data.message || data.rc || `${providerName} returned an error (${response.status}).`);
         }
 
         return data;
       }
 
-      function formatWait(seconds) {
-        if (!Number.isFinite(seconds) || seconds <= 0) return "";
-        if (seconds < 60) return `about ${seconds} sec`;
-        return `about ${Math.ceil(seconds / 60)} min`;
+      async function requestHordeJson(path, options = {}) {
+        let response;
+        try {
+          response = await fetch(`${HORDE_API_BASE}${path}`, {
+            ...options,
+            headers: {
+              "Client-Agent": CLIENT_AGENT,
+              ...(options.headers || {})
+            }
+          });
+        } catch {
+          throw new Error("Could not reach AI Horde. Check your internet connection and try again.");
+        }
+        return readResponse(response, "AI Horde");
       }
 
-      function showQueueStatus(check) {
+      async function requestFalJson(provider, path, options = {}) {
+        const baseUrl = provider.workerUrl.replace(/\/+$/, "");
+        if (!baseUrl) {
+          throw new Error("The fal.ai Worker URL has not been configured yet.");
+        }
+
+        let response;
+        try {
+          response = await fetch(`${baseUrl}${path}`, options);
+        } catch {
+          throw new Error("Could not reach the fal.ai image backend. Check your connection and try again.");
+        }
+        return readResponse(response, "fal.ai");
+      }
+
+      function updateProviderDetails(provider) {
+        privacyTitle.textContent = provider.privacyTitle;
+        privacyMessage.textContent = provider.privacyMessage;
+        consentLabel.textContent = provider.consentText;
+        providerInfo.textContent = `${provider.costLabel}. ${provider.queueNote}`;
+        queueNote.textContent = provider.queueNote;
+      }
+
+      function chooseProvider(providerId, resetConsent = true) {
+        selectedProvider = availableProviders.find((provider) => provider.id === providerId) || null;
+        if (!selectedProvider) return;
+        providerSelect.value = selectedProvider.id;
+        updateProviderDetails(selectedProvider);
+        if (resetConsent) consent.checked = false;
+        generateButton.disabled = false;
+      }
+
+      async function discoverProviders() {
+        setStatus("Checking available image providers…", "working", true);
+        generateButton.disabled = true;
+
+        const results = await Promise.all(providers.map(async (provider) => {
+          try {
+            const availability = await provider.checkAvailability();
+            return { provider, ...availability };
+          } catch {
+            return { provider, available: false, reason: "Availability check failed." };
+          }
+        }));
+
+        availableProviders = results
+          .filter((result) => result.available)
+          .map((result) => result.provider)
+          .sort((left, right) => left.priority - right.priority);
+
+        providerSelect.replaceChildren();
+        if (availableProviders.length === 0) {
+          const option = document.createElement("option");
+          option.textContent = "No provider is available right now";
+          providerSelect.append(option);
+          providerSelect.disabled = true;
+          selectedProvider = null;
+          privacyTitle.textContent = "No provider is available";
+          privacyMessage.textContent = "The page could not reach a configured image provider. Check your connection and try again later.";
+          providerInfo.textContent = results.map(({ provider, reason }) => `${provider.name}: ${reason || "unavailable"}`).join(" ");
+          queueNote.textContent = "No image request was sent.";
+          setStatus("No image provider is currently available.", "error", false);
+          return;
+        }
+
+        for (const provider of availableProviders) {
+          const option = document.createElement("option");
+          option.value = provider.id;
+          option.textContent = `${provider.name} · ${provider.costLabel}`;
+          providerSelect.append(option);
+        }
+        providerSelect.disabled = availableProviders.length < 2;
+        chooseProvider(availableProviders[0].id, false);
+
+        const unavailable = results
+          .filter((result) => !result.available)
+          .map(({ provider, reason }) => `${provider.name}: ${reason || "unavailable"}`);
+        if (unavailable.length > 0) {
+          providerInfo.textContent += ` Not ready: ${unavailable.join(" ")}`;
+        }
+        setStatus(`${selectedProvider.name} is available and selected.`, "idle", false);
+      }
+
+      function isFalImageUrl(value) {
+        if (typeof value !== "string") return false;
+        try {
+          const url = new URL(value);
+          return url.protocol === "https:" &&
+            (url.hostname === "fal.media" || url.hostname.endsWith(".fal.media")) &&
+            url.pathname.startsWith("/files/");
+        } catch {
+          return false;
+        }
+      }
+
+      function showResult(generation, promptText, provider) {
+        let imageSource;
+        if (provider.id === "fal") {
+          if (!generation || !isFalImageUrl(generation.imageUrl)) {
+            throw new Error("fal.ai finished the request without returning a valid image.");
+          }
+          const baseUrl = provider.workerUrl.replace(/\/+$/, "");
+          imageSource = generation.imageUrl;
+          downloadLink.href = `${baseUrl}/api/download?url=${encodeURIComponent(imageSource)}`;
+          downloadLink.download = "root-access-ai-image.jpg";
+          seedLabel.textContent = generation.seed ? `Seed: ${generation.seed}` : "Generated with fal.ai FLUX Schnell";
+        } else {
+          if (!generation || typeof generation.img !== "string" || !generation.img) {
+            throw new Error("The request finished, but AI Horde did not return an image.");
+          }
+          imageSource = generation.img.startsWith("data:image/")
+            ? generation.img
+            : `data:image/webp;base64,${generation.img}`;
+          downloadLink.href = imageSource;
+          const safeSeed = String(generation.seed || "generated").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
+          downloadLink.download = `root-access-${safeSeed || "generated"}.webp`;
+          seedLabel.textContent = generation.seed ? `Seed: ${generation.seed}` : "Generated with AI Horde";
+        }
+
+        resultImage.src = imageSource;
+        resultImage.alt = `AI-generated image for: ${promptText.slice(0, 180)}`;
+        emptyState.hidden = true;
+        resultContent.hidden = false;
+      }
+
+      function showHordeQueueStatus(check) {
         const parts = [];
         if (check.processing > 0) {
           parts.push("A volunteer worker is generating your image.");
@@ -663,73 +804,138 @@
         } else {
           parts.push("Your request is active in the AI Horde queue.");
         }
-        if (check.queue_position > 0) {
-          parts.push(`Queue position: ${check.queue_position}.`);
+        if (check.queue_position > 0) parts.push(`Queue position: ${check.queue_position}.`);
+        if (check.wait_time > 0) {
+          const wait = check.wait_time < 60 ? `about ${check.wait_time} sec` : `about ${Math.ceil(check.wait_time / 60)} min`;
+          parts.push(`Overall queue estimate: ${wait}; actual wait may differ.`);
         }
-        const wait = formatWait(check.wait_time);
-        if (wait) parts.push(`Overall queue estimate: ${wait}; actual wait may differ.`);
         setStatus(parts.join(" "), "working", true);
       }
 
-      function showResult(generation, promptText) {
-        if (!generation || typeof generation.img !== "string" || !generation.img) {
-          throw new Error("The request finished, but AI Horde did not return an image.");
+      function showFalQueueStatus(check) {
+        const parts = [check.status === "IN_PROGRESS"
+          ? "fal.ai is generating your image."
+          : "Your request is waiting in the fal.ai queue."];
+        if (Number.isFinite(check.queuePosition) && check.queuePosition > 0) {
+          parts.push(`Queue position: ${check.queuePosition}.`);
         }
-
-        const imageSource = generation.img.startsWith("data:image/")
-          ? generation.img
-          : `data:image/webp;base64,${generation.img}`;
-        resultImage.src = imageSource;
-        resultImage.alt = `AI-generated image for: ${promptText.slice(0, 180)}`;
-        downloadLink.href = imageSource;
-        const safeSeed = String(generation.seed || "generated").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
-        downloadLink.download = `root-access-${safeSeed || "generated"}.webp`;
-        seedLabel.textContent = generation.seed ? `Seed: ${generation.seed}` : "Generated with AI Horde";
-        emptyState.hidden = true;
-        resultContent.hidden = false;
+        setStatus(parts.join(" "), "working", true);
       }
 
-      async function pollRequest(requestId, submittedAt, promptText) {
-        if (activeRequestId !== requestId) return;
-        if (Date.now() - submittedAt >= REQUEST_TIMEOUT_MS) {
-          finishRequest("This request is taking too long and may expire in AI Horde. Please try again later.", "error");
+      async function pollHordeRequest(request, submittedAt, promptText) {
+        const check = await requestHordeJson(`/generate/check/${encodeURIComponent(request.id)}`);
+        if (check.faulted) {
+          throw new Error("AI Horde could not complete this request. Please try another prompt.");
+        }
+        if (check.is_possible === false) {
+          throw new Error("No compatible volunteer workers are available for this request right now. Please try again later.");
+        }
+        if (!check.done) {
+          showHordeQueueStatus(check);
+          window.setTimeout(() => pollRequest(request, submittedAt, promptText), POLL_INTERVAL_MS);
+          return;
+        }
+
+        const result = await requestHordeJson(`/generate/status/${encodeURIComponent(request.id)}`);
+        if (!Array.isArray(result.generations) || result.generations.length === 0) {
+          throw new Error("AI Horde finished the request without returning an image. Please try again.");
+        }
+        showResult(result.generations[0], promptText, request.provider);
+        finishRequest(
+          result.generations[0].censored
+            ? "Your image is ready, but the volunteer worker's safety filter censored it."
+            : "Your image is ready to preview and download.",
+          "success"
+        );
+      }
+
+      async function pollFalRequest(request, submittedAt, promptText) {
+        const check = await requestFalJson(
+          request.provider,
+          `/api/status/${encodeURIComponent(request.id)}`
+        );
+        if (check.status === "FAILED" || check.status === "CANCELLED") {
+          throw new Error("fal.ai could not complete this request. Please try again.");
+        }
+        if (!["IN_QUEUE", "IN_PROGRESS", "COMPLETED"].includes(check.status)) {
+          throw new Error("fal.ai returned an unrecognized request status.");
+        }
+        if (check.status !== "COMPLETED") {
+          showFalQueueStatus(check);
+          window.setTimeout(() => pollRequest(request, submittedAt, promptText), POLL_INTERVAL_MS);
+          return;
+        }
+
+        const result = await requestFalJson(
+          request.provider,
+          `/api/result/${encodeURIComponent(request.id)}`
+        );
+        showResult(result, promptText, request.provider);
+        finishRequest("Your image is ready to preview and download.", "success");
+      }
+
+      async function pollRequest(request, submittedAt, promptText) {
+        if (activeRequest !== request) return;
+        const timeout = request.provider.id === "fal"
+          ? FAL_REQUEST_TIMEOUT_MS
+          : HORDE_REQUEST_TIMEOUT_MS;
+        if (Date.now() - submittedAt >= timeout) {
+          finishRequest(`This ${request.provider.name} request is taking longer than expected.`, "error");
           return;
         }
 
         try {
-          const check = await requestJson(`/generate/check/${encodeURIComponent(requestId)}`);
-          if (check.faulted) {
-            throw new Error("AI Horde could not complete this request. Please try another prompt.");
+          if (request.provider.id === "fal") {
+            await pollFalRequest(request, submittedAt, promptText);
+          } else {
+            await pollHordeRequest(request, submittedAt, promptText);
           }
-          if (check.is_possible === false) {
-            throw new Error("No compatible volunteer workers are available for this request right now. Please try again later.");
-          }
-
-          if (!check.done) {
-            showQueueStatus(check);
-            window.setTimeout(() => pollRequest(requestId, submittedAt, promptText), POLL_INTERVAL_MS);
-            return;
-          }
-
-          const result = await requestJson(`/generate/status/${encodeURIComponent(requestId)}`);
-          if (!Array.isArray(result.generations) || result.generations.length === 0) {
-            throw new Error("AI Horde finished the request without returning an image. Please try again.");
-          }
-
-          showResult(result.generations[0], promptText);
-          finishRequest(
-            result.generations[0].censored
-              ? "Your image is ready, but the volunteer worker's safety filter censored it."
-              : "Your image is ready to preview and download.",
-            "success"
-          );
         } catch (error) {
           finishRequest(error.message || "The image request failed. Please try again.", "error");
         }
       }
 
+      async function submitFalRequest(provider, promptText, imageSize) {
+        return requestFalJson(provider, "/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: promptText, imageSize })
+        });
+      }
+
+      async function submitHordeRequest(promptText, dimensions) {
+        return requestHordeJson("/generate/async", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: HORDE_ANONYMOUS_KEY
+          },
+          body: JSON.stringify({
+            prompt: promptText,
+            params: {
+              ...dimensions,
+              steps: 20,
+              n: 1,
+              cfg_scale: 7.5,
+              sampler_name: "k_euler_a"
+            },
+            nsfw: false,
+            censor_nsfw: true,
+            trusted_workers: false,
+            validated_backends: true
+          })
+        });
+      }
+
       promptInput.addEventListener("input", () => {
         count.textContent = String(promptInput.value.length);
+      });
+
+      providerSelect.addEventListener("change", () => {
+        chooseProvider(providerSelect.value);
+        if (selectedProvider) {
+          setStatus(`${selectedProvider.name} selected. Review its privacy and cost notice before generating.`, "idle", false);
+        }
       });
 
       document.querySelectorAll(".example-button").forEach((button) => {
@@ -749,6 +955,10 @@
           promptInput.focus();
           return;
         }
+        if (!selectedProvider) {
+          setStatus("No image provider is currently available.", "error", false);
+          return;
+        }
         if (!consent.checked) {
           setStatus("Please confirm the privacy notice before generating.", "error", false);
           consent.focus();
@@ -759,52 +969,37 @@
         emptyState.hidden = false;
         resultContent.hidden = true;
         resultImage.removeAttribute("src");
-        setStatus("Sending your request to AI Horde…", "working", true);
+        providerSelect.disabled = true;
+        setStatus(`Sending your request to ${selectedProvider.name}…`, "working", true);
 
         const dimensions = {
           square: { width: 512, height: 512 },
           landscape: { width: 768, height: 512 },
           portrait: { width: 512, height: 768 }
         };
-        const selectedDimensions = dimensions[document.getElementById("aspect-ratio").value];
+        const imageSize = document.getElementById("aspect-ratio").value;
+        const selectedDimensions = dimensions[imageSize];
 
         try {
-          const submission = await requestJson("/generate/async", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: ANONYMOUS_API_KEY
-            },
-            body: JSON.stringify({
-              prompt: promptText,
-              params: {
-                ...selectedDimensions,
-                steps: 20,
-                n: 1,
-                cfg_scale: 7.5,
-                sampler_name: "k_euler_a"
-              },
-              nsfw: false,
-              censor_nsfw: true,
-              trusted_workers: false,
-              validated_backends: true
-            })
-          });
-
-          if (typeof submission.id !== "string" || !submission.id) {
-            throw new Error("AI Horde did not return a request ID. Please try again.");
+          const submission = selectedProvider.id === "fal"
+            ? await submitFalRequest(selectedProvider, promptText, imageSize)
+            : await submitHordeRequest(promptText, selectedDimensions);
+          const requestId = selectedProvider.id === "fal" ? submission.requestId : submission.id;
+          if (typeof requestId !== "string" || !requestId) {
+            throw new Error(`${selectedProvider.name} did not return a request ID.`);
           }
 
-          activeRequestId = submission.id;
-          setStatus("Request accepted. Checking the volunteer queue…", "working", true);
-          window.setTimeout(
-            () => pollRequest(submission.id, Date.now(), promptText),
-            POLL_INTERVAL_MS
-          );
+          const request = { id: requestId, provider: selectedProvider };
+          const submittedAt = Date.now();
+          activeRequest = request;
+          setStatus(`Request accepted by ${selectedProvider.name}. Checking its queue…`, "working", true);
+          window.setTimeout(() => pollRequest(request, submittedAt, promptText), POLL_INTERVAL_MS);
         } catch (error) {
           finishRequest(error.message || "The image request could not be submitted. Please try again.", "error");
         }
       });
+
+      discoverProviders();
     })();
   </script>
 </body>

@@ -1,0 +1,15 @@
+name = "rootaccess-image-generator"
+main = "src/index.mjs"
+compatibility_date = "2026-12-14"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://rootakess.github.io"
+
+[[ratelimits]]
+name = "GENERATION_LIMITER"
+namespace_id = "584193027"
+
+  [ratelimits.simple]
+  limit = 3
+  period = 60
