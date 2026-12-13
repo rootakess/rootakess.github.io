@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Convert Word DOCX files to PDF in your browser." />
+  <title>Word to PDF — Root Access</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b0f19;
+      --surface: #111827;
+      --border: #26354a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #6ee7b7;
+      --error: #fda4af;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: inherit; }
+
+    header {
+      padding: 1rem max(1rem, calc((100% - 760px) / 2));
+      border-bottom: 1px solid var(--border);
+    }
+
+    header a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    header a:hover { color: var(--accent); }
+
+    main {
+      width: min(100% - 2rem, 680px);
+      margin: 0 auto;
+      padding: 4rem 0;
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(2.2rem, 7vw, 3.5rem);
+      line-height: 1.1;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .intro {
+      margin: 0.8rem 0 2rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .converter {
+      padding: clamp(1rem, 4vw, 2rem);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+
+    .drop-zone {
+      min-height: 180px;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .drop-zone.dragging {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .drop-zone[aria-disabled="true"] { opacity: 0.6; }
+
+    .drop-title { margin: 0; font-weight: 700; }
+    .drop-help { margin: 0.35rem 0 1rem; color: var(--muted); font-size: 0.9rem; }
+
+    .file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .button {
+      min-height: 44px;
+      padding: 0.65rem 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #06121a;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .button:hover:not(:disabled) { filter: brightness(1.08); }
+    .button:disabled { cursor: not-allowed; opacity: 0.5; }
+    .file-input:focus-visible + .button { outline: 3px solid white; outline-offset: 3px; }
+
+    #file-name {
+      margin: 1rem 0 0;
+      overflow-wrap: anywhere;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    #convert-button { width: 100%; margin-top: 1rem; }
+
+    #status {
+      min-height: 1.6em;
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    #status.error { color: var(--error); }
+    #status.success { color: var(--success); }
+
+    .privacy-note {
+      margin: 1.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* This off-screen content is rendered into the downloadable PDF. */
+    #document-preview {
+      position: fixed;
+      top: 0;
+      left: -10000px;
+      width: 794px;
+      padding: 48px;
+      background: #fff;
+      color: #111;
+      font: 12pt/1.5 Arial, sans-serif;
+    }
+
+    #document-preview h1,
+    #document-preview h2,
+    #document-preview h3 {
+      margin: 0.8em 0 0.35em;
+      color: #111;
+      line-height: 1.2;
+      letter-spacing: normal;
+    }
+
+    #document-preview h1 { font-size: 24pt; }
+    #document-preview h2 { font-size: 18pt; }
+    #document-preview h3 { font-size: 14pt; }
+    #document-preview img { max-width: 100%; height: auto; }
+    #document-preview table { width: 100%; border-collapse: collapse; }
+    #document-preview td, #document-preview th { padding: 5px; border: 1px solid #888; }
+    #document-preview pre { white-space: pre-wrap; }
+
+    @media (max-width: 600px) {
+      main { padding: 3rem 0; }
+      .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html">← Back to Root Access</a>
+  </header>
+
+  <main>
+    <h1>Word to <span>PDF</span></h1>
+    <p class="intro">Convert a Word .docx file to PDF.</p>
+
+    <section class="converter" aria-label="Word to PDF converter">
+      <div class="drop-zone" id="drop-zone">
+        <p class="drop-title">Drop a .docx file here</p>
+        <p class="drop-help">or choose one from your device</p>
+        <input
+          class="file-input"
+          id="file-input"
+          type="file"
+          accept=".docx"
+          aria-label="Choose a Word DOCX file"
+        />
+        <label class="button" for="file-input">Choose file</label>
+      </div>
+      <p id="file-name" aria-live="polite" hidden></p>
+      <button class="button" id="convert-button" type="button" disabled>Convert to PDF</button>
+      <p id="status" role="status" aria-live="polite">Choose a .docx file to get started.</p>
+      <p class="privacy-note">Your file stays on your device. Only .docx files are supported; older .doc files and some complex layouts may not convert correctly.</p>
+    </section>
+  </main>
+
+  <div id="document-preview" aria-hidden="true"></div>
+
+  <script>
+    // Libraries load only on conversion. Edit their versions here or adjust PDF output below.
+    const CONFIG = {
+      mammothUrl: "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js",
+      pdfLibraryUrl: "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js",
+      pdfOptions: {
+        margin: [15, 15, 15, 15],
+        image: { type: "jpeg", quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: false, logging: false },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["css", "legacy"] }
+      }
+    };
+
+    const fileInput = document.getElementById("file-input");
+    const dropZone = document.getElementById("drop-zone");
+    const fileName = document.getElementById("file-name");
+    const convertButton = document.getElementById("convert-button");
+    const status = document.getElementById("status");
+    const preview = document.getElementById("document-preview");
+    let selectedFile = null;
+    let isConverting = false;
+    let librariesPromise = null;
+
+    function setStatus(message, state = "") {
+      status.textContent = message;
+      status.className = state;
+    }
+
+    function loadScript(url) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = url;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Could not load the conversion libraries. Check your internet connection."));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function loadLibraries() {
+      if (!librariesPromise) {
+        librariesPromise = (async () => {
+          if (!window.mammoth) await loadScript(CONFIG.mammothUrl);
+          if (typeof window.html2pdf !== "function") await loadScript(CONFIG.pdfLibraryUrl);
+          if (!window.mammoth || typeof window.html2pdf !== "function") {
+            throw new Error("The conversion libraries did not initialize correctly.");
+          }
+        })();
+      }
+
+      try {
+        await librariesPromise;
+      } catch (error) {
+        librariesPromise = null;
+        throw error;
+      }
+    }
+
+    function updateConvertButton() {
+      convertButton.disabled = !selectedFile || isConverting;
+    }
+
+    function selectFile(file) {
+      if (!file || isConverting) return;
+      fileInput.value = "";
+
+      if (!/\.docx$/i.test(file.name)) {
+        selectedFile = null;
+        fileName.textContent = "";
+        fileName.hidden = true;
+        updateConvertButton();
+        setStatus("Please choose a Word .docx file. Older .doc files are not supported.", "error");
+        return;
+      }
+
+      selectedFile = file;
+      fileName.textContent = file.name;
+      fileName.hidden = false;
+      updateConvertButton();
+      setStatus("Ready to convert.");
+    }
+
+    function handleDrop(event) {
+      event.preventDefault();
+      dropZone.classList.remove("dragging");
+      selectFile(event.dataTransfer.files[0]);
+    }
+
+    async function convertDocument() {
+      if (!selectedFile || isConverting) return;
+
+      const file = selectedFile;
+      isConverting = true;
+      fileInput.disabled = true;
+      dropZone.setAttribute("aria-disabled", "true");
+      updateConvertButton();
+
+      try {
+        setStatus("Loading converter…");
+        await loadLibraries();
+
+        setStatus("Reading document…");
+        const result = await window.mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() }, {
+          convertImage: window.mammoth.images.imgElement(image => image.read("base64").then(data => ({
+            src: `data:${image.contentType};base64,${data}`
+          })))
+        });
+
+        if (!result.value.trim()) throw new Error("This document has no readable content.");
+
+        preview.innerHTML = result.value;
+        setStatus("Creating PDF…");
+        const filename = `${file.name.replace(/\.docx$/i, "") || "document"}.pdf`;
+
+        await window.html2pdf().set({
+          ...CONFIG.pdfOptions,
+          filename
+        }).from(preview).save();
+
+        setStatus("PDF downloaded.", "success");
+      } catch (error) {
+        console.error("Word to PDF conversion failed:", error);
+        setStatus(error instanceof Error ? error.message : "Could not convert this document.", "error");
+      } finally {
+        preview.replaceChildren();
+        fileInput.disabled = false;
+        dropZone.removeAttribute("aria-disabled");
+        isConverting = false;
+        updateConvertButton();
+      }
+    }
+
+    fileInput.addEventListener("change", () => selectFile(fileInput.files[0]));
+    convertButton.addEventListener("click", convertDocument);
+    dropZone.addEventListener("drop", handleDrop);
+    dropZone.addEventListener("dragenter", event => {
+      event.preventDefault();
+      if (!isConverting) dropZone.classList.add("dragging");
+    });
+    dropZone.addEventListener("dragover", event => event.preventDefault());
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragging"));
+  </script>
+</body>
+</html>
