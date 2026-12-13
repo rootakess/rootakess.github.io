@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A practical, beginner-friendly Linux terminal command reference with safe examples and official documentation." />
+  <title>Linux Terminal Commands — Root Access</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b0f19;
+      --surface: #111827;
+      --surface-raised: #151f30;
+      --border: #26354a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: var(--accent); }
+
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.92);
+    }
+
+    .header-inner {
+      width: min(100% - 2rem, 1120px);
+      min-height: 64px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      color: var(--text);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .back-link {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    main {
+      width: min(100% - 2rem, 1040px);
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: clamp(3rem, 8vw, 6rem) 0 2.5rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 0.85rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 4.4rem);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .hero-copy {
+      max-width: 680px;
+      margin: 1rem auto 0;
+      color: #cbd5e1;
+      font-size: 1.08rem;
+    }
+
+    .section-nav {
+      margin: 0 0 1.5rem;
+      padding: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .section-nav a {
+      padding: 0.38rem 0.72rem;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+
+    .section-nav a:hover {
+      background: var(--surface-raised);
+      color: var(--text);
+    }
+
+    .safety-note {
+      margin: 0 0 2rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 12px;
+      background: var(--warning-soft);
+      color: #fde68a;
+    }
+
+    .safety-note strong { color: var(--warning); }
+
+    .search-panel {
+      margin-bottom: 2rem;
+      padding: 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .search-panel label {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-weight: 700;
+    }
+
+    #command-search {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid #40516a;
+      border-radius: 9px;
+      background: #0b1220;
+      color: var(--text);
+      font: inherit;
+    }
+
+    #command-search::placeholder { color: #8290a4; }
+
+    #result-count {
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .command-section {
+      margin: 0 0 2.75rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    .section-heading {
+      margin: 0 0 0.25rem;
+      font-size: clamp(1.45rem, 4vw, 1.9rem);
+      letter-spacing: -0.02em;
+    }
+
+    .section-description {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .command-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 0.9rem;
+    }
+
+    .command-card {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .command-card h3 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .command-card p {
+      margin: 0.4rem 0 0.75rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .command-card pre {
+      margin: 0;
+      padding: 0.7rem 0.8rem;
+      overflow-x: auto;
+      border: 1px solid #26354a;
+      border-radius: 8px;
+      background: #080d16;
+      color: #bae6fd;
+      font: 0.88rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+      white-space: pre;
+    }
+
+    .command-card code { font: inherit; }
+
+    .command-card .caution {
+      margin: 0.7rem 0 0;
+      color: #fcd34d;
+      font-size: 0.84rem;
+    }
+
+    .shell-basics,
+    .no-results,
+    .sources {
+      margin: 0 0 2rem;
+      padding: clamp(1rem, 3vw, 1.5rem);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .shell-basics h2,
+    .sources h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.35rem;
+    }
+
+    .basics-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      color: #cbd5e1;
+    }
+
+    .basics-list li + li { margin-top: 0.45rem; }
+
+    .basics-list code {
+      padding: 0.08rem 0.3rem;
+      border-radius: 4px;
+      background: #080d16;
+      color: #bae6fd;
+      font: 0.9em ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .no-results { color: var(--muted); }
+    [hidden] { display: none !important; }
+
+    .sources p {
+      margin: 0 0 0.8rem;
+      color: var(--muted);
+    }
+
+    .sources ul {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    .sources li + li { margin-top: 0.35rem; }
+
+    footer {
+      margin-top: 3rem;
+      padding: 1.5rem 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 600px) {
+      .header-inner { min-height: 58px; }
+      .brand { font-size: 0.94rem; }
+      .back-link { font-size: 0.82rem; }
+      .section-nav { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">Root Access</a>
+      <a class="back-link" href="index.html">← Back to homepage</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">Practical quick reference</span>
+      <h1 id="page-title">Linux Terminal <span>Commands</span></h1>
+      <p class="hero-copy">
+        A friendly guide to everyday terminal tasks: move around, work with files,
+        inspect your system, and find help when you need it.
+      </p>
+    </section>
+
+    <nav class="section-nav" aria-label="Command categories">
+      <a href="#getting-started">Getting started</a>
+      <a href="#files-and-folders">Files and folders</a>
+      <a href="#search-and-text">Search and text</a>
+      <a href="#system-and-processes">System and processes</a>
+      <a href="#permissions">Permissions</a>
+      <a href="#archives">Archives</a>
+      <a href="#networking">Networking</a>
+      <a href="#software">Software</a>
+      <a href="#help">Help</a>
+    </nav>
+
+    <aside class="safety-note">
+      <strong>Before you run a command:</strong> read it first and check which folder
+      you are in with <code>pwd</code>. Be especially careful with deletion,
+      administrator privileges (<code>sudo</code>), and commands copied from the web.
+      Examples containing names such as <code>file.txt</code> or
+      <code>package-name</code> use placeholders; replace them with your own values.
+    </aside>
+
+    <section class="shell-basics" aria-labelledby="shell-basics-title">
+      <h2 id="shell-basics-title">A few shell basics</h2>
+      <ul class="basics-list">
+        <li>The prompt is not part of the command. Type the text after a prompt such as <code>$</code>.</li>
+        <li><code>~</code> means your home folder; <code>.</code> means the current folder; <code>..</code> means its parent.</li>
+        <li>Put quotes around paths with spaces, for example <code>cd "My Projects"</code>.</li>
+        <li>A pipe (<code>|</code>) sends one command’s output to another. <code>&gt;</code> writes output to a file (overwriting it); <code>&gt;&gt;</code> appends instead.</li>
+        <li><code>command-a &amp;&amp; command-b</code> runs the second command only if the first succeeds.</li>
+        <li>Press <kbd>Tab</kbd> to complete names and <kbd>Ctrl</kbd>+<kbd>C</kbd> to interrupt a foreground command.</li>
+      </ul>
+    </section>
+
+    <section class="search-panel" aria-label="Search commands">
+      <label for="command-search">Find a command or task</label>
+      <input id="command-search" type="search" placeholder="Try “copy”, “disk space”, or “grep”" autocomplete="off" />
+      <p id="result-count" role="status" aria-live="polite">Search filters the command cards below.</p>
+    </section>
+
+    <div id="command-list">
+      <section class="command-section" id="getting-started">
+        <h2 class="section-heading">Getting started</h2>
+        <p class="section-description">Learn where you are and move between folders.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>pwd</code> — show your current folder</h3>
+            <p>Prints the full path of the working directory.</p>
+            <pre><code>pwd</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>ls</code> — list files</h3>
+            <p>Show files and folders. These options include hidden files and details.</p>
+            <pre><code>ls -lah</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>cd</code> — change folders</h3>
+            <p>Go to a folder, your home folder, or the parent folder.</p>
+            <pre><code>cd ~/Documents
+cd ..
+cd</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>clear</code> — clear the terminal view</h3>
+            <p>Clears visible terminal output; it does not delete files or command history.</p>
+            <pre><code>clear</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="command-section" id="files-and-folders">
+        <h2 class="section-heading">Files and folders</h2>
+        <p class="section-description">Create, inspect, copy, rename, and remove items.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>mkdir</code> — create a folder</h3>
+            <p>The <code>-p</code> option also creates any missing parent folders.</p>
+            <pre><code>mkdir -p ~/projects/demo</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>touch</code> — create an empty file</h3>
+            <p>Creates the file if it does not exist; otherwise updates its timestamp.</p>
+            <pre><code>touch notes.txt</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>cp</code> — copy a file</h3>
+            <p>Copies the source file to the destination path.</p>
+            <pre><code>cp report.txt report-backup.txt</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>mv</code> — move or rename</h3>
+            <p>Moves an item to another folder or gives it a new name.</p>
+            <pre><code>mv draft.txt final.txt</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>file</code> — identify a file type</h3>
+            <p>Reports the kind of data in a file; it does not rely only on the filename extension.</p>
+            <pre><code>file photo.jpg</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>rm -i</code> — remove a file with a prompt</h3>
+            <p>The interactive option asks before each removal.</p>
+            <pre><code>rm -i old-notes.txt</code></pre>
+            <p class="caution">Removed files usually bypass the desktop trash. Double-check the path before confirming.</p>
+          </article>
+          <article class="command-card">
+            <h3><code>rmdir</code> — remove an empty folder</h3>
+            <p>Unlike recursive removal, this only removes a directory when it is empty.</p>
+            <pre><code>rmdir empty-folder</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>cat</code> — print a small file</h3>
+            <p>Displays file contents in the terminal. For long files, use <code>less</code>.</p>
+            <pre><code>cat notes.txt</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>less</code> — read a file page by page</h3>
+            <p>Use arrow keys or Page Up/Down to move; press <code>q</code> to quit.</p>
+            <pre><code>less notes.txt</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="command-section" id="search-and-text">
+        <h2 class="section-heading">Search and text</h2>
+        <p class="section-description">Find files or matching lines and summarize text output.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>find</code> — search for files</h3>
+            <p>Searches from the current folder for files whose names end in <code>.txt</code>.</p>
+            <pre><code>find . -type f -name "*.txt"</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>grep</code> — find matching lines</h3>
+            <p>Prints lines containing the text “error”, with line numbers.</p>
+            <pre><code>grep -n "error" app.log</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>grep -R</code> — search folders</h3>
+            <p>Searches files under a folder; <code>-i</code> ignores letter case.</p>
+            <pre><code>grep -Rni "TODO" src/</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>wc</code> — count lines, words, or bytes</h3>
+            <p>Use <code>-l</code> for a line count.</p>
+            <pre><code>wc -l notes.txt</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>sort</code> and <code>uniq</code> — order and count lines</h3>
+            <p>Sorting first places duplicate lines together so <code>uniq -c</code> can count them.</p>
+            <pre><code>sort names.txt | uniq -c</code></pre>
+          </article>
+          <article class="command-card">
+            <h3>Pipes — pass output between commands</h3>
+            <p>This example lets you scroll through a long directory listing.</p>
+            <pre><code>ls -lah | less</code></pre>
+          </article>
+          <article class="command-card">
+            <h3>Redirect output to a file</h3>
+            <p><code>&gt;</code> replaces a file’s contents; <code>&gt;&gt;</code> adds to the end.</p>
+            <pre><code>printf "Hello\n" &gt; notes.txt
+printf "Another line\n" &gt;&gt; notes.txt</code></pre>
+            <p class="caution">Use a new filename if you need to preserve the existing contents.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="command-section" id="system-and-processes">
+        <h2 class="section-heading">System and processes</h2>
+        <p class="section-description">Check your identity, resource usage, and running programs.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>whoami</code> and <code>id</code> — show account details</h3>
+            <p>Show your current username and user/group identifiers.</p>
+            <pre><code>whoami
+id</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>uname</code> — show system information</h3>
+            <p>The <code>-a</code> option prints several kernel and machine details.</p>
+            <pre><code>uname -a</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>df</code> — check disk space</h3>
+            <p>Shows available and used space on mounted filesystems in readable units.</p>
+            <pre><code>df -h</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>du</code> — check folder size</h3>
+            <p>Summarizes the size of your Downloads folder.</p>
+            <pre><code>du -sh ~/Downloads</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>free</code> — check memory use</h3>
+            <p>Displays memory and swap usage in readable units.</p>
+            <pre><code>free -h</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>ps</code> — list running processes</h3>
+            <p>Shows a snapshot of processes and their owners.</p>
+            <pre><code>ps -ef</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>top</code> — monitor processes live</h3>
+            <p>Displays changing CPU and memory use; press <code>q</code> to quit.</p>
+            <pre><code>top</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>kill</code> — ask a process to stop</h3>
+            <p>Replace <code>1234</code> with the process ID you have identified.</p>
+            <pre><code>kill 1234</code></pre>
+            <p class="caution">By default this sends a termination request. Check the process ID before using it.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="command-section" id="permissions">
+        <h2 class="section-heading">Permissions</h2>
+        <p class="section-description">Understand access rights and make narrow, intentional changes.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>ls -l</code> — view permissions</h3>
+            <p>Displays owner, group, permissions, size, and modification time.</p>
+            <pre><code>ls -l script.sh</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>chmod</code> — change permissions</h3>
+            <p>Adds execute permission for the file’s owner without changing other permission bits.</p>
+            <pre><code>chmod u+x script.sh</code></pre>
+            <p class="caution">Avoid broad recursive permission changes unless you understand their effect.</p>
+          </article>
+          <article class="command-card">
+            <h3><code>sudo</code> — run a command with elevated rights</h3>
+            <p>Use only when a trusted task requires administrator privileges. It does not make an unsafe command safe.</p>
+            <pre><code>sudo command</code></pre>
+            <p class="caution">Read the full command before entering your password. Avoid running commands from sources you do not trust.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="command-section" id="archives">
+        <h2 class="section-heading">Archives</h2>
+        <p class="section-description">Create, inspect, and extract compressed tar archives.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>tar -czf</code> — create a compressed archive</h3>
+            <p>Creates <code>project.tar.gz</code> from the named folder.</p>
+            <pre><code>tar -czf project.tar.gz project/</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>tar -tzf</code> — list archive contents</h3>
+            <p>Inspect filenames in a compressed archive without extracting them.</p>
+            <pre><code>tar -tzf project.tar.gz</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>tar -xzf</code> — extract an archive</h3>
+            <p>Extracts into an existing destination folder.</p>
+            <pre><code>mkdir -p ~/restore
+tar -xzf project.tar.gz -C ~/restore</code></pre>
+            <p class="caution">Only extract archives you trust. Check the listed paths first, especially for files from the internet.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="command-section" id="networking">
+        <h2 class="section-heading">Networking</h2>
+        <p class="section-description">View network settings and make basic connection checks.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>ip addr</code> — view network interfaces</h3>
+            <p>Lists network interfaces and their assigned addresses.</p>
+            <pre><code>ip addr</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>ping</code> — check a host’s response</h3>
+            <p>Sends four test packets to the example domain.</p>
+            <pre><code>ping -c 4 example.com</code></pre>
+            <p class="caution">Some networks block ping, so no reply does not always mean the site is down.</p>
+          </article>
+          <article class="command-card">
+            <h3><code>curl -I</code> — inspect web response headers</h3>
+            <p>Makes a request and prints response headers rather than downloading the page body.</p>
+            <pre><code>curl -I https://example.com</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>ssh</code> — connect to a remote server</h3>
+            <p>Replace the example username and hostname with an account and server you are authorized to access.</p>
+            <pre><code>ssh user@server.example.com</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="command-section" id="software">
+        <h2 class="section-heading">Installing software</h2>
+        <p class="section-description">Linux distributions use different package managers. Use the command for your distribution.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3>Ubuntu and Debian: <code>apt</code></h3>
+            <p>Refresh package information, then install a package by its repository name.</p>
+            <pre><code>sudo apt update
+sudo apt install package-name</code></pre>
+          </article>
+          <article class="command-card">
+            <h3>Fedora: <code>dnf</code></h3>
+            <p>Install a package from configured software repositories.</p>
+            <pre><code>sudo dnf install package-name</code></pre>
+          </article>
+          <article class="command-card">
+            <h3>Arch Linux: <code>pacman</code></h3>
+            <p>Install a package from configured repositories.</p>
+            <pre><code>sudo pacman -S package-name</code></pre>
+          </article>
+        </div>
+        <p class="section-description">Package names and options can vary. Check your distribution’s documentation before installing.</p>
+      </section>
+
+      <section class="command-section" id="help">
+        <h2 class="section-heading">Getting help</h2>
+        <p class="section-description">Use the documentation installed with your system to learn more about a command.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>man</code> — open a manual page</h3>
+            <p>Displays the manual for a command; press <code>q</code> to quit.</p>
+            <pre><code>man grep</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>--help</code> — show quick usage information</h3>
+            <p>Many commands provide a short help screen.</p>
+            <pre><code>grep --help</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>command -v</code> — check if a command is available</h3>
+            <p>Prints the path or shell definition the current shell will use.</p>
+            <pre><code>command -v python3</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>history</code> — review recent commands</h3>
+            <p>Lists commands saved in your shell history.</p>
+            <pre><code>history</code></pre>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <p class="no-results" id="no-results" hidden>No matching commands. Try a shorter search.</p>
+
+    <section class="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources and further reading</h2>
+      <p>This guide summarizes common usage. Consult the manual for your distribution and command version for full details.</p>
+      <ul>
+        <li><a href="https://ubuntu.com/desktop/docs/en/latest/tutorial/the-linux-command-line-for-beginners/" target="_blank" rel="noopener noreferrer">Ubuntu Desktop: The Linux command line for beginners</a></li>
+        <li><a href="https://www.gnu.org/software/coreutils/manual/coreutils.html" target="_blank" rel="noopener noreferrer">GNU Coreutils manual</a></li>
+        <li><a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener noreferrer">GNU Bash Reference Manual</a></li>
+        <li><a href="https://man7.org/linux/man-pages/man1/find.1.html" target="_blank" rel="noopener noreferrer">Linux man-pages: find(1)</a></li>
+        <li><a href="https://man7.org/linux/man-pages/man1/grep.1.html" target="_blank" rel="noopener noreferrer">Linux man-pages: grep(1)</a></li>
+        <li><a href="https://man7.org/linux/man-pages/man1/rm.1.html" target="_blank" rel="noopener noreferrer">Linux man-pages: rm(1)</a></li>
+        <li><a href="https://man7.org/linux/man-pages/man1/chmod.1.html" target="_blank" rel="noopener noreferrer">Linux man-pages: chmod(1)</a></li>
+        <li><a href="https://man7.org/linux/man-pages/man1/tar.1.html" target="_blank" rel="noopener noreferrer">GNU tar manual page</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Root Access Linux Terminal Guide · Examples are for learning; review commands before running them.</p>
+  </footer>
+
+  <script>
+    const searchInput = document.getElementById("command-search");
+    const resultCount = document.getElementById("result-count");
+    const noResults = document.getElementById("no-results");
+    const commandCards = Array.from(document.querySelectorAll(".command-card"));
+    const commandSections = Array.from(document.querySelectorAll(".command-section"));
+
+    function filterCommands() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      let visibleCount = 0;
+
+      commandCards.forEach(card => {
+        const matches = card.textContent.toLocaleLowerCase().includes(query);
+        card.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      commandSections.forEach(section => {
+        section.hidden = !section.querySelector(".command-card:not([hidden])");
+      });
+
+      noResults.hidden = visibleCount > 0;
+      resultCount.textContent = query
+        ? `${visibleCount} ${visibleCount === 1 ? "command" : "commands"} found`
+        : `${visibleCount} commands available`;
+    }
+
+    searchInput.addEventListener("input", filterCommands);
+    filterCommands();
+  </script>
+</body>
+</html>

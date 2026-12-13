@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A practical Windows Command Prompt reference with clear examples, safety notes, and Microsoft documentation." />
+  <title>Windows Command Prompt — Root Access</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b0f19;
+      --surface: #111827;
+      --surface-raised: #151f30;
+      --border: #26354a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: var(--accent); }
+
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.92);
+    }
+
+    .header-inner {
+      width: min(100% - 2rem, 1120px);
+      min-height: 64px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      color: var(--text);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .back-link {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    main {
+      width: min(100% - 2rem, 1040px);
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: clamp(3rem, 8vw, 6rem) 0 2.5rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 0.85rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .hero-copy {
+      max-width: 680px;
+      margin: 1rem auto 0;
+      color: #cbd5e1;
+      font-size: 1.08rem;
+    }
+
+    .section-nav {
+      margin: 0 0 1.5rem;
+      padding: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .section-nav a {
+      padding: 0.38rem 0.72rem;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+
+    .section-nav a:hover {
+      background: var(--surface-raised);
+      color: var(--text);
+    }
+
+    .safety-note {
+      margin: 0 0 2rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 12px;
+      background: var(--warning-soft);
+      color: #fde68a;
+    }
+
+    .safety-note strong { color: var(--warning); }
+
+    .search-panel {
+      margin-bottom: 2rem;
+      padding: 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .search-panel label {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-weight: 700;
+    }
+
+    #command-search {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid #40516a;
+      border-radius: 9px;
+      background: #0b1220;
+      color: var(--text);
+      font: inherit;
+    }
+
+    #command-search::placeholder { color: #8290a4; }
+
+    #result-count {
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .command-section {
+      margin: 0 0 2.75rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    .section-heading {
+      margin: 0 0 0.25rem;
+      font-size: clamp(1.45rem, 4vw, 1.9rem);
+      letter-spacing: -0.02em;
+    }
+
+    .section-description {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .command-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 0.9rem;
+    }
+
+    .command-card {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .command-card h3 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .command-card p {
+      margin: 0.4rem 0 0.75rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .command-card pre {
+      margin: 0;
+      padding: 0.7rem 0.8rem;
+      overflow-x: auto;
+      border: 1px solid #26354a;
+      border-radius: 8px;
+      background: #080d16;
+      color: #bae6fd;
+      font: 0.88rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+      white-space: pre;
+    }
+
+    .command-card code { font: inherit; }
+
+    .command-card .caution {
+      margin: 0.7rem 0 0;
+      color: #fcd34d;
+      font-size: 0.84rem;
+    }
+
+    .shell-basics,
+    .no-results,
+    .sources {
+      margin: 0 0 2rem;
+      padding: clamp(1rem, 3vw, 1.5rem);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .shell-basics h2,
+    .sources h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.35rem;
+    }
+
+    .basics-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      color: #cbd5e1;
+    }
+
+    .basics-list li + li { margin-top: 0.45rem; }
+
+    .basics-list code {
+      padding: 0.08rem 0.3rem;
+      border-radius: 4px;
+      background: #080d16;
+      color: #bae6fd;
+      font: 0.9em ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .no-results { color: var(--muted); }
+    [hidden] { display: none !important; }
+
+    .sources p {
+      margin: 0 0 0.8rem;
+      color: var(--muted);
+    }
+
+    .sources ul {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    .sources li + li { margin-top: 0.35rem; }
+
+    footer {
+      margin-top: 3rem;
+      padding: 1.5rem 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 600px) {
+      .header-inner { min-height: 58px; }
+      .brand { font-size: 0.94rem; }
+      .back-link { font-size: 0.82rem; }
+      .section-nav { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">Root Access</a>
+      <a class="back-link" href="index.html">← Back to homepage</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">Practical quick reference · cmd.exe</span>
+      <h1 id="page-title">Windows Command <span>Prompt</span></h1>
+      <p class="hero-copy">
+        A practical guide to everyday CMD tasks: navigate folders, manage files,
+        inspect your PC, and troubleshoot basic network connections.
+      </p>
+    </section>
+
+    <nav class="section-nav" aria-label="Command categories">
+      <a href="#getting-started">Getting started</a>
+      <a href="#files-and-folders">Files and folders</a>
+      <a href="#search-and-text">Search and text</a>
+      <a href="#system-and-processes">System and processes</a>
+      <a href="#networking">Networking</a>
+      <a href="#shell-basics">Shell basics and help</a>
+    </nav>
+
+    <aside class="safety-note">
+      <strong>This guide is for Command Prompt (<code>cmd.exe</code>), not PowerShell.</strong>
+      Some Windows commands work in both, but quoting, variables, and scripting syntax differ.
+      Read commands before running them; be especially careful with deletion, administrator
+      permissions, and commands copied from the web. Names such as <code>file.txt</code> and
+      <code>1234</code> are examples to replace with your own values.
+    </aside>
+
+    <section class="search-panel" aria-label="Search commands">
+      <label for="command-search">Find a command or task</label>
+      <input id="command-search" type="search" placeholder="Try “copy”, “network”, or “findstr”" autocomplete="off" />
+      <p id="result-count" role="status" aria-live="polite">Search filters the command cards below.</p>
+    </section>
+
+    <div id="command-list">
+      <section class="command-section" id="getting-started">
+        <h2 class="section-heading">Getting started</h2>
+        <p class="section-description">Open Command Prompt from the Start menu, then use these commands to find your way around.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>cd</code> — show or change the current folder</h3>
+            <p>With no path, prints the current drive and folder. <code>..</code> moves up one level.</p>
+            <pre><code>cd
+cd ..</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>cd /d</code> — change drive and folder</h3>
+            <p>The <code>/d</code> switch changes both when the destination is on another drive.</p>
+            <pre><code>cd /d "C:\Users\YourName\Documents"</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>dir</code> — list files and folders</h3>
+            <p>The <code>/a</code> option also shows hidden and system items.</p>
+            <pre><code>dir /a</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>cls</code> — clear the screen</h3>
+            <p>Clears the visible Command Prompt window; it does not delete files.</p>
+            <pre><code>cls</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>help</code> — list built-in commands</h3>
+            <p>Shows a list of commands recognized by the Command Prompt shell.</p>
+            <pre><code>help</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="command-section" id="files-and-folders">
+        <h2 class="section-heading">Files and folders</h2>
+        <p class="section-description">Create, inspect, copy, rename, and remove items.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>mkdir</code> — create a folder</h3>
+            <p>Creates the named folder and, with standard command extensions enabled, any missing parent folders.</p>
+            <pre><code>mkdir "C:\Users\YourName\Projects\Demo"</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>copy</code> — copy a file</h3>
+            <p>Copies the source file to a new name. Use quotes for paths containing spaces.</p>
+            <pre><code>copy "notes.txt" "notes-backup.txt"</code></pre>
+            <p class="caution">Check the destination before confirming an overwrite.</p>
+          </article>
+          <article class="command-card">
+            <h3><code>move</code> — move a file</h3>
+            <p>Moves the named file into another folder.</p>
+            <pre><code>move "draft.txt" "C:\Users\YourName\Documents"</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>ren</code> — rename a file</h3>
+            <p>Renames an item in the current folder; the second argument is the new name, not a path.</p>
+            <pre><code>ren "draft.txt" "final.txt"</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>del /p</code> — delete a file with confirmation</h3>
+            <p>Prompts before deleting the specified file.</p>
+            <pre><code>del /p "old-notes.txt"</code></pre>
+            <p class="caution">Deletion from CMD does not use the Recycle Bin. Avoid broad wildcards such as <code>*.*</code>.</p>
+          </article>
+          <article class="command-card">
+            <h3><code>rmdir</code> — remove an empty folder</h3>
+            <p>Without <code>/s</code>, removes only an empty directory.</p>
+            <pre><code>rmdir "Empty Folder"</code></pre>
+            <p class="caution">The <code>/s</code> option deletes a directory tree and all its contents; do not add it unless that is intended.</p>
+          </article>
+          <article class="command-card">
+            <h3><code>type</code> — display a text file</h3>
+            <p>Prints a file’s contents in the window. For long output, pipe it to <code>more</code>.</p>
+            <pre><code>type "notes.txt"
+type "long-log.txt" | more</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>tree</code> — show folder structure</h3>
+            <p>Add <code>/f</code> to include files as well as directories.</p>
+            <pre><code>tree "C:\Users\YourName\Projects" /f</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>robocopy</code> — copy a folder tree</h3>
+            <p><code>/e</code> includes subfolders, including empty ones.</p>
+            <pre><code>robocopy "C:\Work\Project" "D:\Backup\Project" /e</code></pre>
+            <p class="caution">Verify both paths first. Avoid options such as <code>/purge</code> or <code>/mir</code> unless you understand their deletion behavior.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="command-section" id="search-and-text">
+        <h2 class="section-heading">Search and compare</h2>
+        <p class="section-description">Find text in files, locate programs, and compare file contents.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>findstr</code> — search text in a file</h3>
+            <p>Searches case-insensitively and prints matching line numbers.</p>
+            <pre><code>findstr /i /n /c:"error" app.log</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>findstr /s</code> — search subfolders</h3>
+            <p>Finds the text “TODO” in matching text files under the current folder.</p>
+            <pre><code>findstr /s /i /n /c:"TODO" *.txt</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>where</code> — locate a program</h3>
+            <p>Searches the current folder and locations in <code>PATH</code>.</p>
+            <pre><code>where notepad</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>fc</code> — compare two files</h3>
+            <p>Compares text line by line and includes line numbers in the output.</p>
+            <pre><code>fc /n "old-version.txt" "new-version.txt"</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>sort</code> — sort lines of text</h3>
+            <p>Reads lines from a file and displays them in sorted order.</p>
+            <pre><code>sort "names.txt"</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>more</code> — read long output a screen at a time</h3>
+            <p>Use a pipe to page through output; press a key to continue.</p>
+            <pre><code>dir /s | more</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="command-section" id="system-and-processes">
+        <h2 class="section-heading">System and processes</h2>
+        <p class="section-description">Check your account, computer, and running programs.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>whoami</code> — show the current account</h3>
+            <p>Prints the account name you are using.</p>
+            <pre><code>whoami</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>hostname</code> — show the computer name</h3>
+            <p>Displays this computer’s network name.</p>
+            <pre><code>hostname</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>ver</code> — show Windows version</h3>
+            <p>Prints the Windows version information.</p>
+            <pre><code>ver</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>systeminfo</code> — view system details</h3>
+            <p>Displays operating system and hardware details. Pipe to <code>more</code> to page through the output.</p>
+            <pre><code>systeminfo | more</code></pre>
+            <p class="caution">Review the output before sharing; it can contain device and configuration details.</p>
+          </article>
+          <article class="command-card">
+            <h3><code>tasklist</code> — list running processes</h3>
+            <p>Shows programs and their process IDs (PIDs).</p>
+            <pre><code>tasklist</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>taskkill</code> — close a process by PID</h3>
+            <p>Replace <code>1234</code> with the PID found using <code>tasklist</code>.</p>
+            <pre><code>taskkill /pid 1234</code></pre>
+            <p class="caution">Check the process name and PID first. Do not add <code>/f</code> unless a forceful close is necessary.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="command-section" id="networking">
+        <h2 class="section-heading">Networking</h2>
+        <p class="section-description">View local network configuration and make basic connection checks.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3><code>ipconfig</code> — view network addresses</h3>
+            <p>Shows IP address, subnet mask, and default gateway for network adapters.</p>
+            <pre><code>ipconfig</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>ipconfig /all</code> — show detailed network settings</h3>
+            <p>Includes details for each adapter.</p>
+            <pre><code>ipconfig /all</code></pre>
+            <p class="caution">Addresses and adapter details may be private. Don't post this output publicly without reviewing it.</p>
+          </article>
+          <article class="command-card">
+            <h3><code>ping</code> — test a host’s response</h3>
+            <p>Sends four test requests to the example domain.</p>
+            <pre><code>ping -n 4 example.com</code></pre>
+            <p class="caution">Some networks block ping, so no reply does not always mean the site is unavailable.</p>
+          </article>
+          <article class="command-card">
+            <h3><code>tracert</code> — show the network route</h3>
+            <p>Displays the route toward a host. <code>-d</code> skips reverse DNS lookups for router addresses.</p>
+            <pre><code>tracert -d example.com</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>nslookup</code> — query DNS</h3>
+            <p>Looks up DNS records for a domain name.</p>
+            <pre><code>nslookup example.com</code></pre>
+          </article>
+          <article class="command-card">
+            <h3><code>curl</code> — inspect a web response</h3>
+            <p>On current Windows versions with curl available, <code>-I</code> requests response headers only.</p>
+            <pre><code>curl -I https://example.com</code></pre>
+            <p class="caution">If the command isn't available, check with <code>where curl</code> or use a supported Windows version.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="command-section" id="shell-basics">
+        <h2 class="section-heading">Shell basics and environment</h2>
+        <p class="section-description">CMD uses its own variable syntax and command operators.</p>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3>Environment variables</h3>
+            <p>Use percent signs to read a variable. <code>set</code> lists variables in the current shell.</p>
+            <pre><code>echo %USERPROFILE%
+set</code></pre>
+          </article>
+          <article class="command-card">
+            <h3>Quote paths containing spaces</h3>
+            <p>Quotes keep a path with spaces together as a single argument.</p>
+            <pre><code>dir "C:\Program Files"</code></pre>
+          </article>
+          <article class="command-card">
+            <h3>Wildcards</h3>
+            <p><code>*</code> matches a group of characters; <code>?</code> matches one character. Preview matches with <code>dir</code> before using them with a file-changing command.</p>
+            <pre><code>dir *.txt</code></pre>
+          </article>
+          <article class="command-card">
+            <h3>Pipes and redirection</h3>
+            <p><code>|</code> passes output to another command. <code>&gt;</code> overwrites a file; <code>&gt;&gt;</code> appends.</p>
+            <pre><code>dir /b &gt; file-list.txt
+echo Another line &gt;&gt; file-list.txt</code></pre>
+            <p class="caution">Use a new filename with <code>&gt;</code> if you need to keep existing file contents.</p>
+          </article>
+          <article class="command-card">
+            <h3>Conditional command chaining</h3>
+            <p><code>&amp;&amp;</code> runs the next command if the first succeeds; <code>||</code> runs it if the first fails.</p>
+            <pre><code>mkdir "New Folder" &amp;&amp; cd "New Folder"</code></pre>
+          </article>
+          <article class="command-card">
+            <h3>Command help</h3>
+            <p>Add <code>/?</code> after many commands to see options and syntax.</p>
+            <pre><code>copy /?
+ipconfig /?</code></pre>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <p class="no-results" id="no-results" hidden>No matching commands. Try a shorter search.</p>
+
+    <section class="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources and further reading</h2>
+      <p>These examples summarize common usage. Check the Microsoft documentation for full syntax and version-specific details.</p>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands" target="_blank" rel="noopener noreferrer">Microsoft Learn: Windows commands reference</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd" target="_blank" rel="noopener noreferrer">Microsoft Learn: cmd</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cd" target="_blank" rel="noopener noreferrer">Microsoft Learn: cd</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dir" target="_blank" rel="noopener noreferrer">Microsoft Learn: dir</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mkdir" target="_blank" rel="noopener noreferrer">Microsoft Learn: mkdir</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/copy" target="_blank" rel="noopener noreferrer">Microsoft Learn: copy</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/move" target="_blank" rel="noopener noreferrer">Microsoft Learn: move</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/del" target="_blank" rel="noopener noreferrer">Microsoft Learn: del</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/rmdir" target="_blank" rel="noopener noreferrer">Microsoft Learn: rmdir</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tree" target="_blank" rel="noopener noreferrer">Microsoft Learn: tree</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/findstr" target="_blank" rel="noopener noreferrer">Microsoft Learn: findstr</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/where" target="_blank" rel="noopener noreferrer">Microsoft Learn: where</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fc" target="_blank" rel="noopener noreferrer">Microsoft Learn: fc</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy" target="_blank" rel="noopener noreferrer">Microsoft Learn: robocopy</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/whoami" target="_blank" rel="noopener noreferrer">Microsoft Learn: whoami</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/hostname" target="_blank" rel="noopener noreferrer">Microsoft Learn: hostname</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tasklist" target="_blank" rel="noopener noreferrer">Microsoft Learn: tasklist</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill" target="_blank" rel="noopener noreferrer">Microsoft Learn: taskkill</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" target="_blank" rel="noopener noreferrer">Microsoft Learn: ipconfig</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping" target="_blank" rel="noopener noreferrer">Microsoft Learn: ping</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/systeminfo" target="_blank" rel="noopener noreferrer">Microsoft Learn: systeminfo</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Root Access Windows Command Prompt Guide · Review commands before running them.</p>
+  </footer>
+
+  <script>
+    const searchInput = document.getElementById("command-search");
+    const resultCount = document.getElementById("result-count");
+    const noResults = document.getElementById("no-results");
+    const commandCards = Array.from(document.querySelectorAll(".command-card"));
+    const commandSections = Array.from(document.querySelectorAll(".command-section"));
+
+    function filterCommands() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      let visibleCount = 0;
+
+      commandCards.forEach(card => {
+        const matches = card.textContent.toLocaleLowerCase().includes(query);
+        card.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      commandSections.forEach(section => {
+        section.hidden = !section.querySelector(".command-card:not([hidden])");
+      });
+
+      noResults.hidden = visibleCount > 0;
+      resultCount.textContent = query
+        ? `${visibleCount} ${visibleCount === 1 ? "command" : "commands"} found`
+        : `${visibleCount} commands available`;
+    }
+
+    searchInput.addEventListener("input", filterCommands);
+    filterCommands();
+  </script>
+</body>
+</html>
