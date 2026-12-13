@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Convert a video you own or have permission to use into an MP3 right in your browser." />
+  <title>Video to MP3 — Root Access</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-hover: #161f33;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.2);
+      --green: #6ee7b7;
+      --red: #fda4af;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(56, 189, 248, 0.1), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    a { color: inherit; }
+
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.82);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-inner {
+      width: min(100% - 2rem, 1080px);
+      height: 68px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      color: var(--bg);
+      font-size: 0.85rem;
+    }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    main {
+      width: min(100% - 2rem, 760px);
+      margin: auto;
+      padding: 4.5rem 0 5rem;
+      flex: 1;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0.55rem 0 0.85rem;
+      font-size: clamp(2.2rem, 7vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: -0.06em;
+    }
+
+    .intro {
+      max-width: 610px;
+      margin: 0 auto 2rem;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+    }
+
+    .hero-copy { text-align: center; }
+
+    .converter {
+      padding: clamp(1.2rem, 4vw, 2rem);
+      border: 1px solid #26354a;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.97), rgba(15, 23, 42, 0.97));
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+    }
+
+    .drop-zone {
+      min-height: 210px;
+      padding: 2rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed #475569;
+      border-radius: 16px;
+      background: rgba(11, 15, 25, 0.58);
+      text-align: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .drop-zone.dragging {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .upload-icon {
+      width: 52px;
+      height: 52px;
+      margin-bottom: 0.8rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 15px;
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent);
+      font-size: 1.55rem;
+    }
+
+    .drop-title { margin: 0; font-size: 1.03rem; font-weight: 700; }
+    .drop-help { margin: 0.35rem 0 1rem; color: var(--muted); font-size: 0.86rem; }
+
+    .button {
+      min-height: 44px;
+      padding: 0.68rem 1.15rem;
+      border: 0;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #06121a;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .button:disabled { cursor: not-allowed; opacity: 0.48; }
+
+    .file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .file-input:focus-visible + .button {
+      outline: 3px solid white;
+      outline-offset: 3px;
+    }
+
+    .file-info {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem 0.9rem;
+      overflow-wrap: anywhere;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(11, 15, 25, 0.65);
+      color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+
+    .file-info.visible { display: block; }
+
+    .settings {
+      margin-top: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .settings label { color: #cbd5e1; font-size: 0.9rem; font-weight: 650; }
+
+    select {
+      min-height: 42px;
+      padding: 0.5rem 2rem 0.5rem 0.75rem;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      background: #0b0f19;
+      color: var(--text);
+      font: inherit;
+    }
+
+    .actions {
+      margin-top: 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .download-button {
+      display: none;
+      align-items: center;
+      background: #10b981;
+      color: #052e25;
+    }
+
+    .download-button.visible { display: inline-flex; }
+
+    .status {
+      min-height: 1.6em;
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .status.error { color: var(--red); }
+    .status.success { color: var(--green); }
+
+    .privacy-note {
+      margin: 1rem 0 0;
+      padding: 0.9rem 1rem;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 9px 9px 0;
+      background: rgba(56, 189, 248, 0.07);
+      color: #cbd5e1;
+      font-size: 0.86rem;
+    }
+
+    .steps {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+
+    .step {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: rgba(17, 24, 39, 0.62);
+    }
+
+    .step-number {
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .step p { margin: 0.35rem 0 0; color: #cbd5e1; font-size: 0.86rem; }
+
+    footer {
+      padding: 1.5rem 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 600px) {
+      main { padding-top: 3rem; }
+      .steps { grid-template-columns: 1fr; }
+      .settings { align-items: flex-start; flex-direction: column; }
+      .actions .button { width: 100%; justify-content: center; }
+      .back-link { font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="Root Access home">
+        <span class="brand-icon" aria-hidden="true">RA</span>
+        <span>Root Access</span>
+      </a>
+      <a class="back-link" href="index.html">← Back to home</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero-copy">
+      <div class="eyebrow">Free browser-based tool</div>
+      <h1>Video to <span style="color: var(--accent)">MP3</span></h1>
+      <p class="intro">Extract the audio from a video you own or have permission to use. Choose a file, pick a quality, and save your MP3.</p>
+    </div>
+
+    <section class="converter" aria-label="Video to MP3 converter">
+      <div class="drop-zone" id="drop-zone">
+        <div class="upload-icon" aria-hidden="true">♫</div>
+        <p class="drop-title">Drop a video file here</p>
+        <p class="drop-help">or choose one from your device</p>
+        <input class="file-input" id="file-input" type="file" accept="video/*,audio/*" aria-label="Choose a video or audio file" />
+        <label class="button" for="file-input">Choose file</label>
+      </div>
+      <div class="file-info" id="file-info" aria-live="polite"></div>
+
+      <div class="settings">
+        <label for="bitrate">MP3 quality</label>
+        <select id="bitrate" aria-label="MP3 bitrate">
+          <option value="128">Standard · 128 kbps</option>
+          <option value="192" selected>High · 192 kbps</option>
+          <option value="320">Maximum · 320 kbps</option>
+        </select>
+      </div>
+
+      <div class="actions">
+        <button class="button" id="convert-button" type="button" disabled>Convert to MP3</button>
+        <a class="button download-button" id="download-button" download="audio.mp3">Download MP3</a>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite">Loading audio encoder…</p>
+      <p class="privacy-note"><strong>Your file stays on your device.</strong> Audio is processed in this browser and is not uploaded. Only convert content you own or are authorized to use. This tool does not download videos from YouTube.</p>
+    </section>
+
+    <section class="steps" aria-label="How it works">
+      <div class="step"><span class="step-number">01 / SELECT</span><p>Choose a video saved on your device.</p></div>
+      <div class="step"><span class="step-number">02 / CONVERT</span><p>Pick your MP3 quality and start conversion.</p></div>
+      <div class="step"><span class="step-number">03 / SAVE</span><p>Download the finished audio file.</p></div>
+    </section>
+  </main>
+
+  <footer>© <span id="year"></span> Root Access · Convert responsibly</footer>
+
+  <script>
+    const fileInput = document.getElementById("file-input");
+    const dropZone = document.getElementById("drop-zone");
+    const fileInfo = document.getElementById("file-info");
+    const convertButton = document.getElementById("convert-button");
+    const downloadButton = document.getElementById("download-button");
+    const status = document.getElementById("status");
+    const bitrateSelect = document.getElementById("bitrate");
+    let selectedFile = null;
+    let downloadUrl = null;
+    let encoderFailed = false;
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    function setStatus(message, kind = "") {
+      status.textContent = message;
+      status.className = `status${kind ? ` ${kind}` : ""}`;
+    }
+
+    function encoderLoadFailed() {
+      encoderFailed = true;
+      convertButton.disabled = true;
+      setStatus("The MP3 encoder could not load. Check your internet connection and reload the page.", "error");
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function chooseFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      fileInfo.textContent = `${file.name} · ${formatBytes(file.size)}`;
+      fileInfo.classList.add("visible");
+      downloadButton.classList.remove("visible");
+      if (downloadUrl) {
+        URL.revokeObjectURL(downloadUrl);
+        downloadUrl = null;
+      }
+      convertButton.disabled = typeof lamejs === "undefined";
+      setStatus(typeof lamejs !== "undefined"
+        ? "Ready to convert."
+        : encoderFailed
+          ? "The MP3 encoder could not load. Check your internet connection and reload the page."
+          : "Waiting for the MP3 encoder to load.");
+    }
+
+    fileInput.addEventListener("change", () => chooseFile(fileInput.files[0]));
+
+    ["dragenter", "dragover"].forEach(eventName => {
+      dropZone.addEventListener(eventName, event => {
+        event.preventDefault();
+        dropZone.classList.add("dragging");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(eventName => {
+      dropZone.addEventListener(eventName, event => {
+        event.preventDefault();
+        dropZone.classList.remove("dragging");
+      });
+    });
+
+    dropZone.addEventListener("drop", event => {
+      const file = event.dataTransfer.files[0];
+      if (file) chooseFile(file);
+    });
+
+    convertButton.addEventListener("click", async () => {
+      if (!selectedFile || typeof lamejs === "undefined") return;
+      convertButton.disabled = true;
+      downloadButton.classList.remove("visible");
+      setStatus("Reading video…");
+
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        let audioBuffer;
+        try {
+          audioBuffer = await audioContext.decodeAudioData(await selectedFile.arrayBuffer());
+        } finally {
+          await audioContext.close();
+        }
+
+        const channels = Math.min(audioBuffer.numberOfChannels, 2);
+        const encoder = new lamejs.Mp3Encoder(channels, audioBuffer.sampleRate, Number(bitrateSelect.value));
+        const left = audioBuffer.getChannelData(0);
+        const right = channels === 2 ? audioBuffer.getChannelData(1) : null;
+        const mp3Chunks = [];
+        const blockSize = 1152;
+        const totalSamples = left.length;
+
+        for (let offset = 0; offset < totalSamples; offset += blockSize) {
+          const end = Math.min(offset + blockSize, totalSamples);
+          const leftChunk = new Int16Array(end - offset);
+          const rightChunk = right ? new Int16Array(end - offset) : null;
+
+          for (let i = offset; i < end; i++) {
+            const sample = Math.max(-1, Math.min(1, left[i]));
+            leftChunk[i - offset] = sample < 0 ? sample * 32768 : sample * 32767;
+            if (rightChunk) {
+              const rightSample = Math.max(-1, Math.min(1, right[i]));
+              rightChunk[i - offset] = rightSample < 0 ? rightSample * 32768 : rightSample * 32767;
+            }
+          }
+
+          const encoded = channels === 2
+            ? encoder.encodeBuffer(leftChunk, rightChunk)
+            : encoder.encodeBuffer(leftChunk);
+          if (encoded.length) mp3Chunks.push(encoded);
+
+          if (offset % (blockSize * 40) === 0) {
+            const percent = Math.min(99, Math.round((end / totalSamples) * 100));
+            setStatus(`Encoding MP3… ${percent}%`);
+            await new Promise(resolve => setTimeout(resolve, 0));
+          }
+        }
+
+        const finalChunk = encoder.flush();
+        if (finalChunk.length) mp3Chunks.push(finalChunk);
+        const mp3Blob = new Blob(mp3Chunks, { type: "audio/mpeg" });
+        const baseName = selectedFile.name.replace(/\.[^.]+$/, "") || "audio";
+
+        if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+        downloadUrl = URL.createObjectURL(mp3Blob);
+        downloadButton.href = downloadUrl;
+        downloadButton.download = `${baseName}.mp3`;
+        downloadButton.classList.add("visible");
+        setStatus("Conversion complete. Your MP3 is ready to download.", "success");
+      } catch (error) {
+        console.error("Audio conversion failed:", error);
+        setStatus("Could not read this file. Try a video format supported by your browser.", "error");
+      } finally {
+        convertButton.disabled = false;
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    });
+
+    const encoderScript = document.createElement("script");
+    encoderScript.src = "https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js";
+    encoderScript.onload = () => {
+      if (selectedFile) {
+        convertButton.disabled = false;
+        setStatus("Ready to convert.");
+      } else {
+        setStatus("Choose a video to get started.");
+      }
+    };
+    encoderScript.onerror = encoderLoadFailed;
+    document.head.appendChild(encoderScript);
+  </script>
+</body>
+</html>
