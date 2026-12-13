@@ -146,17 +146,17 @@
       font-size: 0.85rem;
     }
 
-    /* This off-screen content is rendered into the downloadable PDF. */
     #document-preview {
-      position: fixed;
-      top: 0;
-      left: -10000px;
-      width: 794px;
+      width: min(794px, 100%);
+      margin: 1.5rem auto;
       padding: 48px;
       background: #fff;
       color: #111;
       font: 12pt/1.5 Arial, sans-serif;
     }
+
+    #document-preview[hidden] { display: none; }
+    #document-preview[dir="rtl"] { direction: rtl; text-align: right; }
 
     #document-preview h1,
     #document-preview h2,
@@ -178,6 +178,7 @@
     @media (max-width: 600px) {
       main { padding: 3rem 0; }
       .button { width: 100%; }
+      #document-preview { padding: 24px; }
     }
   </style>
 </head>
@@ -208,9 +209,9 @@
       <p id="status" role="status" aria-live="polite">Choose a .docx file to get started.</p>
       <p class="privacy-note">Your file stays on your device. Only .docx files are supported; older .doc files and some complex layouts may not convert correctly.</p>
     </section>
-  </main>
 
-  <div id="document-preview" aria-hidden="true"></div>
+    <div id="document-preview" aria-hidden="true" hidden></div>
+  </main>
 
   <script>
     // Libraries load only on conversion. Edit their versions here or adjust PDF output below.
@@ -323,20 +324,40 @@
         if (!result.value.trim()) throw new Error("This document has no readable content.");
 
         preview.innerHTML = result.value;
+        preview.dir = /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/i.test(result.value) ? "rtl" : "ltr";
+        preview.hidden = false;
+        preview.setAttribute("aria-hidden", "false");
         setStatus("Creating PDF…");
+        await document.fonts.ready;
+
         const filename = `${file.name.replace(/\.docx$/i, "") || "document"}.pdf`;
 
-        await window.html2pdf().set({
+        const pdfBlob = await window.html2pdf().set({
           ...CONFIG.pdfOptions,
           filename
-        }).from(preview).save();
+        }).from(preview).outputPdf("blob");
 
+        if (!(pdfBlob instanceof Blob) || pdfBlob.size < 1000) {
+          throw new Error("The generated PDF appears to be empty. Try another document.");
+        }
+        if (await pdfBlob.slice(0, 5).text() !== "%PDF-") {
+          throw new Error("The PDF could not be created correctly. Please try again.");
+        }
+
+        const downloadUrl = URL.createObjectURL(pdfBlob);
+        const downloadLink = document.createElement("a");
+        downloadLink.href = downloadUrl;
+        downloadLink.download = filename;
+        downloadLink.click();
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
         setStatus("PDF downloaded.", "success");
       } catch (error) {
         console.error("Word to PDF conversion failed:", error);
         setStatus(error instanceof Error ? error.message : "Could not convert this document.", "error");
       } finally {
         preview.replaceChildren();
+        preview.hidden = true;
+        preview.setAttribute("aria-hidden", "true");
         fileInput.disabled = false;
         dropZone.removeAttribute("aria-disabled");
         isConverting = false;
