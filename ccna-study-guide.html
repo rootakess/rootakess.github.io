@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="An original CCNA study roadmap with clear networking explanations, lab ideas, Cisco IOS command examples, exam-version notes, and official learning resources." />
+  <title>CCNA Study Guide — Root Access</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b0f19;
+      --surface: #111827;
+      --surface-raised: #151f30;
+      --border: #26354a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --warm: #c4b5fd;
+      --warm-soft: rgba(167, 139, 250, 0.12);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.1);
+      --success: #6ee7b7;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: var(--accent); }
+
+    a:focus-visible,
+    input:focus-visible,
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.92);
+    }
+
+    .header-inner {
+      width: min(100% - 2rem, 1120px);
+      min-height: 64px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      color: var(--text);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .back-link {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    main {
+      width: min(100% - 2rem, 1080px);
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: clamp(3rem, 8vw, 6rem) 0 2.5rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 0.85rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 4.4rem);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    h1 span { color: var(--warm); }
+
+    .hero-copy {
+      max-width: 760px;
+      margin: 1rem auto 0;
+      color: #cbd5e1;
+      font-size: 1.08rem;
+    }
+
+    .hero-badges {
+      margin-top: 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+    }
+
+    .hero-badges span {
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .section-nav {
+      margin-bottom: 1.25rem;
+      padding: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .section-nav a {
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      text-decoration: none;
+    }
+
+    .section-nav a:hover {
+      background: var(--surface-raised);
+      color: var(--text);
+    }
+
+    .notice,
+    .quick-start,
+    .search-panel,
+    .no-results,
+    .sources {
+      margin: 0 0 1.5rem;
+      padding: clamp(1rem, 3vw, 1.45rem);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .notice {
+      border-color: rgba(251, 191, 36, 0.34);
+      background: var(--warning-soft);
+      color: #fef3c7;
+    }
+
+    .notice strong { color: var(--warning); }
+    .notice p:last-child { margin-bottom: 0; }
+
+    .notice--independent {
+      border-color: rgba(167, 139, 250, 0.32);
+      background: var(--warm-soft);
+      color: #ede9fe;
+    }
+
+    .notice--independent strong { color: var(--warm); }
+
+    .quick-start h2,
+    .sources h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.28rem;
+    }
+
+    .quick-start p,
+    .sources p { color: var(--muted); }
+
+    .quick-start p:last-child,
+    .sources p:last-of-type { margin-bottom: 0; }
+
+    .quick-start ul { margin-bottom: 0; }
+
+    .search-panel { padding: 1.1rem; }
+
+    .search-panel label {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-weight: 700;
+    }
+
+    #topic-search {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid #40516a;
+      border-radius: 9px;
+      background: #0d1421;
+      color: var(--text);
+      font: inherit;
+    }
+
+    #topic-search::placeholder { color: #8290a4; }
+
+    #result-count {
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .lesson-section { margin: 0 0 2.6rem; }
+
+    .section-heading {
+      margin: 0 0 0.2rem;
+      font-size: clamp(1.55rem, 4vw, 2rem);
+    }
+
+    .section-description {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+      gap: 0.9rem;
+    }
+
+    .lesson-card {
+      min-width: 0;
+      padding: 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .lesson-card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.06rem;
+    }
+
+    .lesson-card p {
+      margin: 0 0 0.7rem;
+      color: #cbd5e1;
+    }
+
+    .lesson-card p:last-child { margin-bottom: 0; }
+
+    .lesson-card .note {
+      margin: 0.7rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .domain-label {
+      display: inline-block;
+      margin: 0 0 0.55rem;
+      padding: 0.18rem 0.55rem;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    code {
+      padding: 0.08rem 0.3rem;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.08);
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    pre {
+      position: relative;
+      max-width: 100%;
+      margin: 0.75rem 0 0;
+      padding: 2.8rem 0.85rem 0.85rem;
+      overflow-x: auto;
+      border: 1px solid #26354a;
+      border-radius: 9px;
+      background: #080d16;
+      color: #dbeafe;
+      font: 0.85rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      tab-size: 4;
+    }
+
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+    }
+
+    .copy-button {
+      position: absolute;
+      top: 0.45rem;
+      right: 0.45rem;
+      padding: 0.3rem 0.6rem;
+      border: 1px solid #40516a;
+      border-radius: 7px;
+      background: var(--surface-raised);
+      color: var(--text);
+      font: 700 0.78rem/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      cursor: pointer;
+    }
+
+    .copy-button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .copy-button:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+
+    .copy-feedback {
+      position: absolute;
+      top: 0.55rem;
+      left: 0.85rem;
+      color: var(--muted);
+      font: 0.78rem/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .weight-list {
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.72rem;
+      list-style: none;
+    }
+
+    .weight-list li > div:first-child {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .weight-list strong { color: var(--text); }
+
+    .weight-bar {
+      height: 7px;
+      margin-top: 0.25rem;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #26354a;
+    }
+
+    .weight-bar span {
+      display: block;
+      width: var(--weight);
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--warm));
+    }
+
+    .flow-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      color: #cbd5e1;
+    }
+
+    .flow-list li + li { margin-top: 0.35rem; }
+
+    .study-plan {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 0.65rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .study-plan li {
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #0d1421;
+      color: #cbd5e1;
+    }
+
+    .study-plan strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--accent);
+    }
+
+    .no-results { color: var(--muted); }
+    [hidden] { display: none !important; }
+
+    .sources ul {
+      margin: 0.8rem 0 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: 0.48rem;
+    }
+
+    .sources li { color: var(--muted); }
+
+    details {
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+    }
+
+    summary {
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    footer {
+      padding: 1.5rem 1rem 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    footer p { margin: 0; }
+
+    @media (max-width: 560px) {
+      .header-inner { min-height: 58px; }
+      .section-nav { justify-content: flex-start; }
+      .section-nav a { font-size: 0.82rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">Root Access</a>
+      <a class="back-link" href="index.html">Back to home</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">CCNA · Learn by understanding and labbing</span>
+      <h1>Networking, made <span>practical</span></h1>
+      <p class="hero-copy">
+        A structured path from Ethernet and IP addressing to routing, security,
+        troubleshooting, and automation—supported by hands-on lab ideas and official
+        learning links.
+      </p>
+      <div class="hero-badges" aria-label="Guide features">
+        <span>Original explanations</span>
+        <span>Exam-version aware</span>
+        <span>Lab-first learning</span>
+        <span>Official resources linked</span>
+      </div>
+    </section>
+
+    <nav class="section-nav" aria-label="Study topics">
+      <a href="#exam">Exam versions</a>
+      <a href="#roadmap">Learning roadmap</a>
+      <a href="#ip-basics">IP and subnetting</a>
+      <a href="#switching">Switching and wireless</a>
+      <a href="#routing">Routing and services</a>
+      <a href="#security-automation">Security and automation</a>
+      <a href="#labs">Labs and commands</a>
+      <a href="#study-plan">Study plan</a>
+      <a href="#resources">Resources</a>
+    </nav>
+
+    <aside class="notice" id="exam">
+      <strong>Important exam-version update · checked December 13, 2026</strong>
+      <p>Cisco lists 200-301 CCNA v1.1 through February 2, 2027, and v2.0 beginning February 3, 2027. The detailed percentages below describe v1.1. Cisco describes v2.0 as adding broader emphasis on network infrastructure and operations, AI, connectivity, services, and security. Confirm the current blueprint for the exam version you book.</p>
+      <p><a href="https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html" target="_blank" rel="noopener noreferrer">Check Cisco’s current CCNA page and exam-topic links</a> · <a href="https://learningnetwork.cisco.com/s/ccna-v2-exam-topics" target="_blank" rel="noopener noreferrer">Open the Cisco v2.0 exam topics page</a></p>
+    </aside>
+
+    <aside class="notice notice--independent">
+      <strong>About these materials:</strong>
+      This is an independent study guide with original explanations and practice ideas.
+      It does not reproduce Cisco’s paid course lessons, videos, lab manuals, or exam
+      questions. Use the official links below to access licensed courses and the latest
+      exam blueprint.
+    </aside>
+
+    <section class="quick-start">
+      <h2>How to use this guide</h2>
+      <ol>
+        <li>Find the exam version and blueprint that match your appointment.</li>
+        <li>Study the roadmap in order; learn the concept before memorizing commands.</li>
+        <li>Build and break a small, isolated topology in a simulator, then diagnose it.</li>
+        <li>Keep a notebook of subnet calculations, command outputs, and mistakes to revisit.</li>
+      </ol>
+      <p>CCNA is Cisco’s associate-level networking certification. Cisco currently lists no formal prerequisite and a 120-minute exam; fees, languages, policies, and objectives can change. Check Cisco’s certification page before registering.</p>
+    </section>
+
+    <section class="search-panel" aria-label="Search lessons">
+      <label for="topic-search">Search a concept, protocol, command, or lab</label>
+      <input id="topic-search" type="search" placeholder="Try “VLAN”, “subnet”, “OSPF”, “ACL”, or “Packet Tracer”" autocomplete="off" />
+      <p id="result-count" role="status" aria-live="polite">Search filters the study cards below.</p>
+    </section>
+
+    <div id="lesson-content">
+      <section class="lesson-section" id="roadmap">
+        <h2 class="section-heading">1. Follow the CCNA learning roadmap</h2>
+        <p class="section-description">Cisco’s v1.1 blueprint groups the exam into six domains. Percentages are study-planning guidance for v1.1 only—not a promise about any particular exam form.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>v1.1 domain weights</h3>
+            <ul class="weight-list" aria-label="CCNA v1.1 domain weights">
+              <li><div><span>Network fundamentals</span><strong>20%</strong></div><div class="weight-bar"><span style="--weight: 20%"></span></div></li>
+              <li><div><span>Network access</span><strong>20%</strong></div><div class="weight-bar"><span style="--weight: 20%"></span></div></li>
+              <li><div><span>IP connectivity</span><strong>25%</strong></div><div class="weight-bar"><span style="--weight: 25%"></span></div></li>
+              <li><div><span>IP services</span><strong>10%</strong></div><div class="weight-bar"><span style="--weight: 10%"></span></div></li>
+              <li><div><span>Security fundamentals</span><strong>15%</strong></div><div class="weight-bar"><span style="--weight: 15%"></span></div></li>
+              <li><div><span>Automation and programmability</span><strong>10%</strong></div><div class="weight-bar"><span style="--weight: 10%"></span></div></li>
+            </ul>
+            <p class="note">Source: Cisco’s official v1.1 blueprint. Use the v2.0 topic list when preparing for v2.0.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>What a network does</h3>
+            <p>A network moves data between endpoints. Switches connect devices within a local network; routers move packets between IP networks; services such as DNS and DHCP make that connectivity usable.</p>
+            <p>Learn to explain what each device does, where it operates, and what evidence would show that it is working.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Trace one request end to end</h3>
+            <ol class="flow-list">
+              <li>A client gets an address, mask, gateway, and DNS server through DHCP or static configuration.</li>
+              <li>DNS can translate a service name into an IP address.</li>
+              <li>The client frames traffic to a local next hop; a switch forwards frames using its MAC table.</li>
+              <li>A router checks the destination IP and selects the most-specific matching route.</li>
+              <li>Services such as NAT, firewalls, and load balancers may affect the path.</li>
+            </ol>
+          </article>
+          <article class="lesson-card">
+            <h3>Use the OSI model as a troubleshooting map</h3>
+            <p>Physical, Data Link, Network, Transport, Session, Presentation, Application. It is a way to organize questions—not a claim that every real protocol fits neatly into one box.</p>
+            <p>Ask in order: link light and cable? VLAN and MAC learning? IP and route? TCP/UDP and port? Application, name resolution, or authentication?</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="ip-basics">
+        <h2 class="section-heading">2. Master IPv4, IPv6, and subnetting</h2>
+        <p class="section-description">Addressing is the foundation for routing and many troubleshooting questions. Work the boundary math by hand, then verify it with a tool.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Separate network bits from host bits</h3>
+            <p>An IPv4 address has 32 bits. In <code>/26</code>, 26 bits identify the network and 6 bits remain for host addresses: <code>2⁶ = 64</code> total addresses. In a conventional subnet, network and broadcast addresses are reserved, leaving 62 host addresses.</p>
+            <p>Private IPv4 ranges are <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, and <code>192.168.0.0/16</code>.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Worked subnet: <code>192.168.10.0/26</code></h3>
+            <p>The mask is <code>255.255.255.192</code>. The block size in the last octet is 64.</p>
+            <ul>
+              <li>Network: <code>192.168.10.0</code></li>
+              <li>Usable host range: <code>192.168.10.1–192.168.10.62</code></li>
+              <li>Broadcast: <code>192.168.10.63</code></li>
+              <li>Next /26 network: <code>192.168.10.64</code></li>
+            </ul>
+            <p class="note">The “minus two” host rule applies to conventional IPv4 subnets; point-to-point /31 and host /32 routes are special cases.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Know what the default gateway does</h3>
+            <p>A host sends local-subnet traffic directly on the LAN. For a destination outside its subnet, it sends the frame to its configured default gateway, which is usually the local router interface.</p>
+            <p>A wrong address, mask, or gateway can make a host reach some destinations but not others.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Recognize useful IPv6 address types</h3>
+            <p>IPv6 uses 128-bit addresses and prefixes. Be able to identify global unicast, unique-local, link-local, multicast, and anycast roles; learn how prefix length and neighbor discovery replace some IPv4 assumptions.</p>
+            <p class="note">Use the current Cisco exam blueprint for the exact depth required in your version.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Compare TCP and UDP</h3>
+            <p>TCP provides a connection-oriented byte stream with delivery and ordering mechanisms. UDP sends independent datagrams with less transport overhead and no built-in delivery guarantee.</p>
+            <p>Do not assume a service always uses one transport; check the protocol and product documentation.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Remember common service ports</h3>
+            <p>These are common defaults, not proof of what a host is running. Applications can use other ports; the IANA registry is the reference for assignments.</p>
+            <pre data-language="text"><code>SSH       TCP 22
+DNS       TCP/UDP 53
+DHCP      UDP 67/68
+HTTP      TCP 80
+NTP       UDP 123
+SNMP      UDP 161/162
+HTTPS     TCP 443</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="switching">
+        <h2 class="section-heading">3. Understand switching, VLANs, and wireless</h2>
+        <p class="section-description">Layer 2 is about local frames and segments. Build the topology in a simulator and inspect what the devices learn.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <span class="domain-label">Network fundamentals</span>
+            <h3>Ethernet and MAC learning</h3>
+            <p>A switch learns source MAC addresses on incoming ports. It forwards a known unicast toward the learned port and floods broadcasts or unknown destinations within the VLAN.</p>
+            <p>Duplex, speed, cabling, errors, and interface state are clues when a link behaves poorly.</p>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">Network access</span>
+            <h3>VLANs divide a switched network</h3>
+            <p>A VLAN creates a separate Layer 2 broadcast domain. Access ports normally carry one assigned VLAN; 802.1Q trunks carry multiple VLANs between network devices.</p>
+            <p>Hosts in different VLANs need Layer 3 routing to communicate.</p>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">Network access</span>
+            <h3>STP prevents switching loops</h3>
+            <p>Redundant links are useful but can create Layer 2 loops. Spanning Tree Protocol selects a loop-free forwarding topology and blocks redundant paths until needed.</p>
+            <p>Know the root bridge, port roles, PortFast, and why protections such as BPDU Guard matter on edge ports.</p>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">Network access</span>
+            <h3>EtherChannel combines links</h3>
+            <p>Link Aggregation Control Protocol (LACP) can bundle compatible physical links into one logical channel. Check both ends for matching settings and verify the bundle before diagnosing individual links.</p>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">Network fundamentals · Network access</span>
+            <h3>Wireless LAN essentials</h3>
+            <p>Understand access points, controllers, SSIDs, radio channels, signal interference, and encryption. An SSID is the network name; it is not itself an encryption method.</p>
+            <p>Use current WPA security, and treat placement, channel use, and client configuration as separate troubleshooting checks.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Practice: inspect a switch</h3>
+            <p>In an authorized lab, learn what each output tells you before changing configuration.</p>
+            <pre data-language="ios"><code>show interfaces status
+show vlan brief
+show interfaces trunk
+show mac address-table
+show spanning-tree
+show etherchannel summary</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Lab: connect two VLANs</h3>
+            <p>Create VLAN 10 and VLAN 20, assign access ports, configure a trunk between two switches, and confirm that same-VLAN hosts communicate across the trunk while different VLANs remain separated until routed.</p>
+            <p class="note">Use Packet Tracer or equipment you own or are explicitly authorized to configure.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="routing">
+        <h2 class="section-heading">4. Learn routing and IP services</h2>
+        <p class="section-description">Routers move packets between networks. Services provide the addressing, naming, time, monitoring, and access users rely on.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <span class="domain-label">IP connectivity</span>
+            <h3>Read a routing table</h3>
+            <p>Recognize the route source, destination prefix, mask, next hop, metric, administrative distance, and default route. A router first uses longest-prefix match; route-source preference and metric help select among routes to the same prefix.</p>
+            <pre data-language="ios"><code>show ip route
+show ipv6 route
+show ip interface brief</code></pre>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">IP connectivity</span>
+            <h3>Static routes are explicit paths</h3>
+            <p>A static route points a destination prefix toward a next hop or exit interface. Learn network, host, default, and floating static routes, then verify the route and end-to-end reachability.</p>
+            <pre data-language="ios"><code>configure terminal
+ip route 192.168.20.0 255.255.255.0 192.168.10.2
+end
+show ip route</code></pre>
+            <p class="note">Use example subnets in a simulator. Confirm that the next hop is reachable and that a return route exists.</p>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">IP connectivity</span>
+            <h3>OSPF shares routes dynamically</h3>
+            <p>OSPF routers discover neighbors, form adjacencies, and exchange link-state information within an area. For the v1.1 blueprint, focus on single-area OSPFv2, router IDs, neighbor state, and broadcast DR/BDR concepts.</p>
+            <pre data-language="ios"><code>show ip ospf neighbor
+show ip protocols
+show ip route ospf</code></pre>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">IP connectivity</span>
+            <h3>Inter-VLAN routing and first-hop resilience</h3>
+            <p>Inter-VLAN routing lets distinct VLANs communicate through a Layer 3 device. First-hop redundancy protocols provide a resilient default-gateway function when supported by the design.</p>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">IP services</span>
+            <h3>DHCP, DNS, NAT, and NTP</h3>
+            <p>DHCP leases client network settings; DNS resolves names; NAT translates addresses at a network boundary; NTP synchronizes clocks. Know which problem each service solves and where a failure would appear.</p>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">IP services</span>
+            <h3>Monitoring, logs, QoS, and file transfer</h3>
+            <p>SNMP supports monitoring, syslog carries event messages, and QoS classifies and manages traffic during congestion. TFTP and FTP transfer files, with different capabilities and security properties.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Practice: a basic routed interface</h3>
+            <p>In a lab device, set a clear hostname and address one interface. Then verify the link and IP state.</p>
+            <pre data-language="ios"><code>enable
+configure terminal
+hostname R1
+interface GigabitEthernet0/0
+ description Lab LAN
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+end
+show ip interface brief</code></pre>
+            <p class="note">IOS syntax can differ by platform and version. Do not paste configuration into production equipment without authorization and a change plan.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Lab: build and verify a routed path</h3>
+            <p>Connect two LANs through routers. Add addressing, a static route, then a single-area OSPF alternative. Compare route tables, test both directions, and remove one link in the simulator to observe the change.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="security-automation">
+        <h2 class="section-heading">5. Add security and automation fundamentals</h2>
+        <p class="section-description">A network must be managed and protected as well as connected. Study defensive concepts and automate only systems you are allowed to administer.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <span class="domain-label">Security fundamentals</span>
+            <h3>Use layered access controls</h3>
+            <p>Learn threats, vulnerabilities, mitigations, secure management access, password policy, multifactor authentication, and physical security. Use SSH rather than sending management credentials in clear text.</p>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">Security fundamentals</span>
+            <h3>Understand ACLs and Layer 2 protections</h3>
+            <p>Access control lists match traffic against ordered rules; unmatched traffic is generally denied by an implicit final rule. Layer 2 protections such as port security, DHCP snooping, and Dynamic ARP Inspection help reduce specific risks when designed and configured correctly.</p>
+            <p class="note">Practice rule order and expected packet matches in a lab; an incorrect ACL can block legitimate traffic.</p>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">Security fundamentals</span>
+            <h3>Know AAA, VPNs, and wireless protection</h3>
+            <p>Authentication asks who a user is; authorization determines what they may do; accounting records activity. Compare remote-access and site-to-site VPN purposes, and understand WPA2/WPA3 concepts.</p>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">Automation and programmability</span>
+            <h3>Compare traditional and controller-based networks</h3>
+            <p>Traditional networks are configured device by device. Controller-based designs centralize intent or policy and expose APIs; learn control plane vs data plane, underlay vs overlay, and northbound vs southbound interfaces.</p>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">Automation and programmability</span>
+            <h3>Recognize REST, HTTP verbs, and JSON</h3>
+            <p>REST APIs commonly exchange structured data. Learn the purpose of GET, POST, PUT/PATCH, and DELETE, how authentication is applied, and how JSON objects and arrays are represented.</p>
+            <pre data-language="json"><code>{
+  "device": "edge-1",
+  "management_ip": "192.168.10.2",
+  "enabled": true
+}</code></pre>
+          </article>
+          <article class="lesson-card">
+            <span class="domain-label">Automation and programmability</span>
+            <h3>Understand automation tools and AI terms</h3>
+            <p>Recognize configuration-management tools such as Ansible and Terraform, and the difference between predictive and generative AI at a high level. Automation should improve consistency, but still needs review, testing, and access controls.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Lab safety checklist</h3>
+            <ul>
+              <li>Build in Packet Tracer, a local lab, or an explicitly authorized environment.</li>
+              <li>Use private or documentation-only addresses in examples.</li>
+              <li>Save a known-good configuration before changes.</li>
+              <li>Check each command and its effect before applying it.</li>
+              <li>Do not scan, configure, or disrupt networks you do not own or administer.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="labs">
+        <h2 class="section-heading">6. Practice with labs and a troubleshooting routine</h2>
+        <p class="section-description">Packet Tracer is a network simulator from Cisco Networking Academy. Start with small topologies; make one change at a time and verify the result.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Lab sequence for a small campus</h3>
+            <ol>
+              <li>Connect two PCs to one switch and inspect MAC learning.</li>
+              <li>Create two VLANs and assign access ports.</li>
+              <li>Connect switches with a trunk and verify VLAN traffic.</li>
+              <li>Add a router or Layer 3 switch for inter-VLAN routing.</li>
+              <li>Configure DHCP, then add a second routed network.</li>
+              <li>Use static routes and OSPF in separate versions of the lab.</li>
+              <li>Add an ACL and test both allowed and denied flows.</li>
+              <li>Break one setting, diagnose it, and restore the working design.</li>
+            </ol>
+            <p class="note">These are original practice activities, not Cisco course lab instructions.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Use a repeatable troubleshooting loop</h3>
+            <ol class="flow-list">
+              <li>Define the symptom, scope, and last known working state.</li>
+              <li>Check physical link, interface state, and error counters.</li>
+              <li>Verify VLAN, trunk, and MAC learning for local traffic.</li>
+              <li>Check address, mask, gateway, route, and next hop.</li>
+              <li>Test DNS, transport, ACLs, and service configuration.</li>
+              <li>Change one thing, retest, record the result, and roll back if needed.</li>
+            </ol>
+          </article>
+          <article class="lesson-card">
+            <h3>Useful IOS show commands</h3>
+            <p>Learn to predict what each output should contain before reading it.</p>
+            <pre data-language="ios"><code>show version
+show running-config
+show interfaces
+show ip interface brief
+show vlan brief
+show interfaces trunk
+show mac address-table
+show ip route
+show access-lists</code></pre>
+            <p class="note">Configuration output may contain sensitive details. Redact secrets before sharing it.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Basic connectivity checks</h3>
+            <p>Use tests in your own lab or an authorized network. Each command answers a different question.</p>
+            <pre data-language="ios"><code>ping 192.168.10.1
+traceroute 192.168.20.10
+show ip arp
+show ip route</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="study-plan">
+        <h2 class="section-heading">7. A flexible six-week study plan</h2>
+        <p class="section-description">Adjust the pace to your experience and exam date. Use the blueprint—not this sample calendar—to decide what is in scope.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Plan a steady weekly rhythm</h3>
+            <ul class="study-plan">
+              <li><strong>Week 1 · Foundations</strong>Models, Ethernet, devices, cabling, TCP/UDP, and basic command-line tools.</li>
+              <li><strong>Week 2 · Addressing</strong>IPv4 subnetting, private ranges, IPv6 prefixes, and client address checks.</li>
+              <li><strong>Week 3 · Network access</strong>Switching, VLANs, trunks, STP, EtherChannel, and wireless.</li>
+              <li><strong>Week 4 · Connectivity</strong>Routing tables, static routes, OSPF, and first-hop redundancy concepts.</li>
+              <li><strong>Week 5 · Services and security</strong>DHCP, DNS, NAT, NTP, logs, ACLs, AAA, VPN, and wireless security.</li>
+              <li><strong>Week 6 · Automation and review</strong>APIs, JSON, controllers, AI concepts, troubleshooting, and weak-topic labs.</li>
+            </ul>
+          </article>
+          <article class="lesson-card">
+            <h3>Study actively, not just by rereading</h3>
+            <ul>
+              <li>Explain each concept out loud without looking at notes.</li>
+              <li>Draw a packet path and label the MAC and IP addresses at each hop.</li>
+              <li>Calculate subnets by hand, then verify the boundaries.</li>
+              <li>Predict a command's output before running it in the simulator.</li>
+              <li>Keep a mistake log: symptom, cause, evidence, and fix.</li>
+              <li>Use legitimate practice materials; avoid exam dumps and memorized leaked questions.</li>
+            </ul>
+          </article>
+          <article class="lesson-card">
+            <h3>Self-check the concepts</h3>
+            <details>
+              <summary>Show short explanations</summary>
+              <ul>
+                <li><strong>Two hosts are in different VLANs. What connects them?</strong> A Layer 3 function, such as a router or Layer 3 switch.</li>
+                <li><strong>Which matching route does a router prefer?</strong> The most specific (longest-prefix) match, before comparing route-source preference and metrics for competing routes.</li>
+                <li><strong>What does DHCP provide that DNS does not?</strong> DHCP leases host configuration; DNS resolves names to records such as addresses.</li>
+                <li><strong>What should you verify after adding a route?</strong> The route is installed, the next hop is reachable, and the return path exists.</li>
+              </ul>
+            </details>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="resources">
+        <h2 class="section-heading">8. Official course material and references</h2>
+        <p class="section-description">Use these links for the authoritative syllabus, Cisco’s learning options, simulators, and protocol references. Some Cisco courses may require an account or enrollment.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Certification and exam blueprints</h3>
+            <ul>
+              <li><a href="https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html" target="_blank" rel="noopener noreferrer">Cisco CCNA certification page, exam versions, and updates</a></li>
+              <li><a href="https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301-CCNA-v1.1.pdf" target="_blank" rel="noopener noreferrer">Official 200-301 CCNA v1.1 exam topics (PDF)</a></li>
+              <li><a href="https://learningnetwork.cisco.com/s/ccna-v2-exam-topics" target="_blank" rel="noopener noreferrer">Official 200-301 CCNA v2.0 exam topics</a></li>
+              <li><a href="https://learnwith.cisco.com/ccna-cert-guide.html" target="_blank" rel="noopener noreferrer">Cisco CCNA certification guide and study resources</a></li>
+            </ul>
+          </article>
+          <article class="lesson-card">
+            <h3>Courses, learning paths, and simulator</h3>
+            <ul>
+              <li><a href="https://www.netacad.com/catalogs/learn?category=course&amp;certification=ccna" target="_blank" rel="noopener noreferrer">Cisco Networking Academy CCNA course catalog</a></li>
+              <li><a href="https://www.netacad.com/courses/networking-basics?courseLang=en-US" target="_blank" rel="noopener noreferrer">Cisco Networking Academy: Networking Basics</a></li>
+              <li><a href="https://www.netacad.com/cisco-packet-tracer" target="_blank" rel="noopener noreferrer">Cisco Packet Tracer information and downloads</a></li>
+              <li><a href="https://u.cisco.com/certifications/ccna" target="_blank" rel="noopener noreferrer">Cisco U. CCNA learning resources</a></li>
+            </ul>
+          </article>
+          <article class="lesson-card">
+            <h3>Standards and reference data</h3>
+            <ul>
+              <li><a href="https://www.rfc-editor.org/rfc/rfc1918" target="_blank" rel="noopener noreferrer">IETF RFC 1918: private IPv4 address allocation</a></li>
+              <li><a href="https://www.rfc-editor.org/rfc/rfc5737" target="_blank" rel="noopener noreferrer">IETF RFC 5737: IPv4 ranges reserved for documentation</a></li>
+              <li><a href="https://www.rfc-editor.org/rfc/rfc8200" target="_blank" rel="noopener noreferrer">IETF RFC 8200: IPv6 specification</a></li>
+              <li><a href="https://www.rfc-editor.org/rfc/rfc1034" target="_blank" rel="noopener noreferrer">IETF RFC 1034: DNS concepts and facilities</a></li>
+              <li><a href="https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml" target="_blank" rel="noopener noreferrer">IANA service names and port number registry</a></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <p class="no-results" id="no-results" hidden>No matching study cards. Try another term.</p>
+
+    <p class="note">This page is an independent learning aid and is not affiliated with or endorsed by Cisco. Cisco, CCNA, and Packet Tracer are trademarks of Cisco and/or its affiliates.</p>
+  </main>
+
+  <footer>
+    <p>Root Access CCNA Study Guide · Verify the official blueprint and practice responsibly.</p>
+  </footer>
+
+  <script>
+    const searchInput = document.getElementById("topic-search");
+    const resultCount = document.getElementById("result-count");
+    const noResults = document.getElementById("no-results");
+    const lessonCards = Array.from(document.querySelectorAll(".lesson-card"));
+    const lessonSections = Array.from(document.querySelectorAll(".lesson-section"));
+    const searchableText = new Map(
+      lessonCards.map(card => [card, card.textContent.toLowerCase()])
+    );
+
+    document.querySelectorAll("pre code").forEach(code => {
+      const pre = code.parentElement;
+      const button = document.createElement("button");
+      const feedback = document.createElement("span");
+      let resetTimer;
+
+      button.className = "copy-button";
+      button.type = "button";
+      button.textContent = "Copy code";
+      button.setAttribute("aria-label", "Copy code to clipboard");
+      button.title = "Copy this example to your clipboard";
+
+      feedback.className = "copy-feedback";
+      feedback.setAttribute("role", "status");
+      feedback.setAttribute("aria-live", "polite");
+      feedback.setAttribute("aria-atomic", "true");
+
+      pre.append(button, feedback);
+
+      button.addEventListener("click", async () => {
+        if (resetTimer) window.clearTimeout(resetTimer);
+
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+          button.textContent = "Try again";
+          feedback.textContent = "Clipboard access is unavailable. Select the example and copy it manually.";
+          return;
+        }
+
+        button.disabled = true;
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = "Copied!";
+          feedback.textContent = "Example copied to clipboard.";
+          resetTimer = window.setTimeout(() => {
+            button.textContent = "Copy code";
+            feedback.textContent = "";
+          }, 1600);
+        } catch {
+          button.textContent = "Try again";
+          feedback.textContent = "Copy failed. Select the example and copy it manually.";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
+
+    function filterLessons() {
+      const query = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      lessonCards.forEach(card => {
+        const matches = searchableText.get(card).includes(query);
+        card.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      lessonSections.forEach(section => {
+        section.hidden = !section.querySelector(".lesson-card:not([hidden])");
+      });
+
+      noResults.hidden = visibleCount > 0;
+      resultCount.textContent = query
+        ? `${visibleCount} ${visibleCount === 1 ? "card" : "cards"} found`
+        : `${visibleCount} study cards available`;
+    }
+
+    searchInput.addEventListener("input", filterLessons);
+    filterLessons();
+  </script>
+</body>
+</html>

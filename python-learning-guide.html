@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Learn Python scripting with clear examples, practical tricks, reusable script templates, and links to the official Python documentation." />
+  <title>Learn Python — Root Access</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b0f19;
+      --surface: #111827;
+      --surface-raised: #151f30;
+      --border: #26354a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --warm: #c4b5fd;
+      --warm-soft: rgba(167, 139, 250, 0.12);
+      --success: #6ee7b7;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: var(--accent); }
+
+    a:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.92);
+    }
+
+    .header-inner {
+      width: min(100% - 2rem, 1120px);
+      min-height: 64px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      color: var(--text);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .back-link {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    main {
+      width: min(100% - 2rem, 1040px);
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: clamp(3rem, 8vw, 6rem) 0 2.5rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 0.85rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 7vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    h1 span { color: var(--warm); }
+
+    .hero-copy {
+      max-width: 700px;
+      margin: 1rem auto 0;
+      color: #cbd5e1;
+      font-size: 1.08rem;
+    }
+
+    .hero-badges {
+      margin-top: 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+    }
+
+    .hero-badges span {
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .section-nav {
+      margin-bottom: 1.25rem;
+      padding: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .section-nav a {
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+
+    .section-nav a:hover {
+      background: var(--surface-raised);
+      color: var(--text);
+    }
+
+    .tip-banner {
+      margin: 0 0 1rem;
+      padding: 1rem 1.15rem;
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      border-radius: 12px;
+      background: var(--warm-soft);
+      color: #ede9fe;
+    }
+
+    .tip-banner strong { color: var(--warm); }
+
+    .quick-start,
+    .search-panel,
+    .no-results,
+    .sources {
+      margin: 0 0 2rem;
+      padding: clamp(1rem, 3vw, 1.5rem);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .quick-start h2,
+    .sources h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.25rem;
+    }
+
+    .quick-start p,
+    .sources p { color: var(--muted); }
+
+    .quick-start p:last-child,
+    .sources p:last-of-type { margin-bottom: 0; }
+
+    .search-panel { padding: 1.1rem; }
+
+    .search-panel label {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-weight: 700;
+    }
+
+    #lesson-search {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid #40516a;
+      border-radius: 9px;
+      background: #0d1421;
+      color: var(--text);
+      font: inherit;
+    }
+
+    #lesson-search::placeholder { color: #8290a4; }
+
+    #result-count {
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .lesson-section { margin: 0 0 2.5rem; }
+
+    .section-heading {
+      margin: 0 0 0.2rem;
+      font-size: clamp(1.55rem, 4vw, 2rem);
+    }
+
+    .section-description {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 0.9rem;
+    }
+
+    .lesson-card {
+      min-width: 0;
+      padding: 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .lesson-card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.06rem;
+    }
+
+    .lesson-card p {
+      margin: 0 0 0.7rem;
+      color: #cbd5e1;
+    }
+
+    .lesson-card .note {
+      margin: 0.7rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    code {
+      padding: 0.08rem 0.3rem;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.08);
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    pre {
+      position: relative;
+      max-width: 100%;
+      margin: 0.75rem 0 0;
+      padding: 2.8rem 0.85rem 0.85rem;
+      overflow-x: auto;
+      border: 1px solid #26354a;
+      border-radius: 9px;
+      background: #080d16;
+      color: #dbeafe;
+      font: 0.87rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      tab-size: 4;
+    }
+
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+    }
+
+    .copy-button {
+      position: absolute;
+      top: 0.45rem;
+      right: 0.45rem;
+      padding: 0.3rem 0.6rem;
+      border: 1px solid #40516a;
+      border-radius: 7px;
+      background: var(--surface-raised);
+      color: var(--text);
+      font: 700 0.78rem/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      cursor: pointer;
+    }
+
+    .copy-button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .copy-button:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+
+    .copy-feedback {
+      position: absolute;
+      top: 0.55rem;
+      left: 0.85rem;
+      color: var(--muted);
+      font: 0.78rem/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .quick-start pre { margin-top: 0.6rem; }
+
+    .no-results { color: var(--muted); }
+    [hidden] { display: none !important; }
+
+    .sources ul {
+      margin: 0.75rem 0 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .sources li { color: var(--muted); }
+
+    details {
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+    }
+
+    summary {
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    details pre { margin-top: 0.7rem; }
+
+    footer {
+      padding: 1.5rem 1rem 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    footer p { margin: 0; }
+
+    @media (max-width: 560px) {
+      .header-inner { min-height: 58px; }
+      .section-nav { justify-content: flex-start; }
+      .section-nav a { font-size: 0.84rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">Root Access</a>
+      <a class="back-link" href="index.html">Back to home</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">Python 3 · Learn by scripting</span>
+      <h1>Python, made <span>practical</span></h1>
+      <p class="hero-copy">
+        Start with the essentials, pick up useful everyday shortcuts, and build
+        small scripts you can understand, reuse, and improve.
+      </p>
+      <div class="hero-badges" aria-label="Guide features">
+        <span>Beginner-friendly</span>
+        <span>Real script templates</span>
+        <span>Standard library first</span>
+      </div>
+    </section>
+
+    <nav class="section-nav" aria-label="Learning topics">
+      <a href="#first-steps">Get started</a>
+      <a href="#fundamentals">Fundamentals</a>
+      <a href="#collections">Collections</a>
+      <a href="#control-flow">Control flow</a>
+      <a href="#useful-tricks">Useful tricks</a>
+      <a href="#scripting">Files and scripting</a>
+      <a href="#templates">Script templates</a>
+      <a href="#practice">Practice</a>
+      <a href="#next-steps">Next steps</a>
+    </nav>
+
+    <aside class="tip-banner">
+      <strong>Quick mental model:</strong> Python reads your instructions from top
+      to bottom. Indentation groups related lines of code, and a script is simply
+      Python code saved in a <code>.py</code> file and run by the Python interpreter.
+    </aside>
+
+    <section class="quick-start" id="first-steps">
+      <h2>Start writing Python in four steps</h2>
+      <ol>
+        <li>Install Python 3 from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">python.org</a> or use the Python installation provided by your operating system.</li>
+        <li>Open a terminal and check that Python is available.</li>
+        <li>Save a small program as <code>hello.py</code> in a folder you can find.</li>
+        <li>Run the file from that folder; use the command that works on your system.</li>
+      </ol>
+      <pre data-language="shell"><code># Windows
+py --version
+py hello.py
+
+# macOS or Linux
+python3 --version
+python3 hello.py</code></pre>
+      <p>Some systems also provide a <code>python</code> command. If one command is not recognized, try the other command shown for your platform.</p>
+      <p>When a project needs extra packages, create a virtual environment so its dependencies stay separate from other projects:</p>
+      <pre data-language="shell"><code># Windows
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+
+# macOS or Linux
+python3 -m venv .venv
+source .venv/bin/activate</code></pre>
+      <p class="note">A virtual environment is project-local and disposable. Do not commit the <code>.venv</code> directory to Git; recreate it when needed. Install a project dependency inside the active environment with <code>python -m pip install package-name</code>.</p>
+    </section>
+
+    <section class="search-panel" aria-label="Search lessons">
+      <label for="lesson-search">Search a concept, trick, or template</label>
+      <input id="lesson-search" type="search" placeholder="Try “list”, “pathlib”, “error”, or “template”" autocomplete="off" />
+      <p id="result-count" role="status" aria-live="polite">Search filters the lesson cards below.</p>
+    </section>
+
+    <div id="lesson-content">
+      <section class="lesson-section" id="fundamentals">
+        <h2 class="section-heading">1. Learn the building blocks</h2>
+        <p class="section-description">Get comfortable reading small expressions before combining them into full scripts.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Print a message and add a comment</h3>
+            <p><code>print()</code> writes readable output. A <code>#</code> comment explains something to people reading your code.</p>
+            <pre data-language="python"><code>print("Hello, Python!")
+
+# Comments start with a hash sign.
+print("This line runs.")</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Store values with clear names</h3>
+            <p>Names are case-sensitive. Use names that explain what a value represents.</p>
+            <pre data-language="python"><code>user_name = "Mina"
+item_count = 3
+is_ready = True
+price = 19.95</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Use f-strings for readable output</h3>
+            <p>Put an <code>f</code> before a string to insert values or simple expressions inside braces.</p>
+            <pre data-language="python"><code>name = "Mina"
+price = 19.95
+
+print(f"Hi, {name}!")
+print(f"Total: ${price:.2f}")</code></pre>
+            <p class="note">The <code>:.2f</code> format displays a number with two digits after the decimal point.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Ask for input, then convert it</h3>
+            <p><code>input()</code> always returns text. Convert it when you need a number.</p>
+            <pre data-language="python"><code>age_text = input("How old are you? ")
+age = int(age_text)
+
+print(f"Next year, you will be {age + 1}.")</code></pre>
+            <p class="note">If the user types something that is not an integer, <code>int()</code> raises <code>ValueError</code>. Never use <code>eval()</code> to parse input; it executes Python code. See the error-handling examples below.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Remember the common value types</h3>
+            <p>Strings hold text, numbers hold quantities, booleans express true/false, and <code>None</code> means “no value.”</p>
+            <pre data-language="python"><code>title = "Daily report"      # str
+page_count = 4              # int
+temperature = 21.5          # float
+is_published = False        # bool
+middle_name = None          # no value yet</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="collections">
+        <h2 class="section-heading">2. Organize related data</h2>
+        <p class="section-description">Choose a collection based on what you need: an ordered list, named values, unique items, or a fixed group.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Lists keep an ordered sequence</h3>
+            <p>Lists can be changed after they are created. Indexes start at zero; a negative index counts from the end.</p>
+            <pre data-language="python"><code>colors = ["blue", "green", "gold"]
+colors.append("red")
+
+print(colors[0])   # blue
+print(colors[-1])  # red</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Dictionaries name each value</h3>
+            <p>Use a dictionary when a record is easier to understand with keys than with numeric positions.</p>
+            <pre data-language="python"><code>user = {
+    "name": "Mina",
+    "active": True,
+}
+
+print(user["name"])
+print(user.get("email", "No email yet"))</code></pre>
+            <p class="note">Use <code>get()</code> when a key may be absent and you want a default instead of a <code>KeyError</code>.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Sets keep unique values</h3>
+            <p>A set removes duplicates and is handy for membership checks. Do not rely on a set's display order.</p>
+            <pre data-language="python"><code>tags = {"python", "scripts", "python"}
+
+print(len(tags))            # 2 unique tags
+print("python" in tags)     # True
+tags.add("learning")</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Tuples group values you do not plan to change</h3>
+            <p>A tuple is ordered like a list, but it cannot be modified in place.</p>
+            <pre data-language="python"><code>screen_size = (1920, 1080)
+width, height = screen_size
+
+print(f"{width} × {height}")</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="control-flow">
+        <h2 class="section-heading">3. Make decisions and repeat work</h2>
+        <p class="section-description">Indentation is part of Python's syntax: use consistent indentation (commonly four spaces) inside each block.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Choose a path with <code>if</code></h3>
+            <p>Use <code>elif</code> for another condition and <code>else</code> for the remaining case.</p>
+            <pre data-language="python"><code>score = 82
+
+if score >= 90:
+    grade = "A"
+elif score >= 60:
+    grade = "Pass"
+else:
+    grade = "Try again"
+
+print(grade)</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Loop over values directly</h3>
+            <p>A <code>for</code> loop visits each item in an iterable. You do not need a manual counter for a simple list.</p>
+            <pre data-language="python"><code>tasks = ["read", "practice", "review"]
+
+for task in tasks:
+    print(f"Next: {task}")</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Use <code>enumerate()</code> for a numbered list</h3>
+            <p>Get the position and value together without indexing into the list yourself.</p>
+            <pre data-language="python"><code>tasks = ["read", "practice", "review"]
+
+for number, task in enumerate(tasks, start=1):
+    print(f"{number}. {task}")</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Use <code>range()</code> when you need a count</h3>
+            <p>The stop value is not included: <code>range(1, 4)</code> produces 1, 2, and 3.</p>
+            <pre data-language="python"><code>for number in range(1, 4):
+    print(number)</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Handle invalid input specifically</h3>
+            <p>Catch the expected exception around the operation that may fail. Avoid hiding every error with a broad, empty <code>except</code>.</p>
+            <pre data-language="python"><code>text = input("Enter a whole number: ")
+
+try:
+    number = int(text)
+except ValueError:
+    print("That was not a whole number.")
+else:
+    print(f"Twice that number is {number * 2}.")</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Write a small function</h3>
+            <p>Give a reusable task a clear name. <code>return</code> sends a result back to the caller.</p>
+            <pre data-language="python"><code>def greet(name):
+    """Return a short greeting."""
+    return f"Hello, {name}!"
+
+message = greet("Mina")
+print(message)</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="useful-tricks">
+        <h2 class="section-heading">4. Handy Python tricks</h2>
+        <p class="section-description">Small idioms make everyday scripts shorter without making them cryptic.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Check membership with <code>in</code></h3>
+            <p>Read the intent directly instead of searching with a manual loop. <code>Path.suffix</code> gets the final file extension.</p>
+            <pre data-language="python"><code>from pathlib import Path
+
+allowed_extensions = {".txt", ".md"}
+filename = Path("notes.md")
+if filename.suffix in allowed_extensions:
+    print("This looks like a text document.")</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Pair items with <code>zip()</code></h3>
+            <p>Walk through related sequences together. Iteration stops when the shortest input ends.</p>
+            <pre data-language="python"><code>names = ["Mina", "Leo"]
+scores = [92, 85]
+
+for name, score in zip(names, scores):
+    print(f"{name}: {score}")</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Unpack values clearly</h3>
+            <p>Assign several related values in one readable step. The starred name collects the remaining items into a list.</p>
+            <pre data-language="python"><code>first, second, third = ["a", "b", "c"]
+head, *rest = [10, 20, 30, 40]
+
+print(first, second, third)
+print(head, rest)</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Build a filtered list with a comprehension</h3>
+            <p>Use a comprehension for a simple transform or filter. If it gets hard to scan, use a regular loop.</p>
+            <pre data-language="python"><code>scores = [55, 82, 61, 43]
+passing_scores = [score for score in scores if score >= 60]
+
+print(passing_scores)</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Let <code>any()</code> and <code>all()</code> check a group</h3>
+            <p><code>any()</code> is true if at least one item passes; <code>all()</code> is true if every item passes.</p>
+            <pre data-language="python"><code>scores = [82, 61, 43]
+
+has_a_high_score = any(score >= 80 for score in scores)
+all_passed = all(score >= 60 for score in scores)
+
+print(has_a_high_score)  # True
+print(all_passed)        # False</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Sort by the value you care about</h3>
+            <p><code>key=</code> tells <code>sorted()</code> what to compare. It returns a new sorted list.</p>
+            <pre data-language="python"><code>people = [
+    {"name": "Leo", "age": 31},
+    {"name": "Mina", "age": 24},
+]
+
+by_age = sorted(people, key=lambda person: person["age"])
+print(by_age[0]["name"])</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Avoid a shared mutable default</h3>
+            <p>Do not use a list or dictionary as a function default when each call should get its own collection.</p>
+            <pre data-language="python"><code>def add_item(item, items=None):
+    if items is None:
+        items = []
+
+    items.append(item)
+    return items
+
+print(add_item("pen"))</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Count repeated values with <code>Counter</code></h3>
+            <p>The standard library includes a ready-made frequency counter.</p>
+            <pre data-language="python"><code>from collections import Counter
+
+words = ["red", "blue", "red", "green", "red"]
+counts = Counter(words)
+
+print(counts.most_common(2))</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="scripting">
+        <h2 class="section-heading">5. Work with files and script inputs</h2>
+        <p class="section-description">Use standard-library tools first: they cover paths, text, CSV, JSON, and command-line arguments without extra installs.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Read a text file with <code>pathlib</code></h3>
+            <p><code>Path</code> handles file paths in a way that works across operating systems. Specify the text encoding explicitly.</p>
+            <pre data-language="python"><code>from pathlib import Path
+
+file_path = Path("notes.txt")
+text = file_path.read_text(encoding="utf-8")
+
+print(f"Characters: {len(text)}")</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Use <code>with</code> when opening a file</h3>
+            <p>The file is closed automatically when the indented block ends, even if an error occurs.</p>
+            <pre data-language="python"><code>with open("notes.txt", encoding="utf-8") as file:
+    for line in file:
+        print(line.rstrip())</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Find matching files with <code>glob()</code></h3>
+            <p>List files matching a pattern without building path strings by hand.</p>
+            <pre data-language="python"><code>from pathlib import Path
+
+for file_path in Path("reports").glob("*.txt"):
+    print(file_path.name)</code></pre>
+            <p class="note">This example lists files only; it does not change or delete them.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Read JSON configuration</h3>
+            <p>JSON objects become dictionaries and JSON arrays become lists. Treat files from outside your project as untrusted input.</p>
+            <pre data-language="python"><code>import json
+from pathlib import Path
+
+settings = json.loads(
+    Path("settings.json").read_text(encoding="utf-8")
+)
+
+theme = settings.get("theme", "light")
+print(theme)</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Read CSV rows by column name</h3>
+            <p><code>DictReader</code> makes each row a dictionary using the file's header row.</p>
+            <pre data-language="python"><code>import csv
+
+with open("people.csv", newline="", encoding="utf-8") as file:
+    for row in csv.DictReader(file):
+        print(row["name"])</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Give scripts useful command-line options</h3>
+            <p><code>argparse</code> handles help text and input parsing for you. Add <code>--help</code> to see the usage.</p>
+            <pre data-language="python"><code>import argparse
+
+parser = argparse.ArgumentParser(description="Count items.")
+parser.add_argument("items", nargs="+")
+parser.add_argument("--unique", action="store_true")
+args = parser.parse_args()
+
+items = set(args.items) if args.unique else args.items
+print(len(items))</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Keep imports organized</h3>
+            <p>Import the module you need and use its name. Avoid naming your own files after standard modules such as <code>json.py</code> or <code>random.py</code>.</p>
+            <pre data-language="python"><code>import json
+from pathlib import Path
+
+data = {"ready": True}
+output = json.dumps(data, indent=2)
+Path("output.json").write_text(output, encoding="utf-8")</code></pre>
+            <p class="note">Writing a file replaces its previous contents. Choose the output path deliberately.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="templates">
+        <h2 class="section-heading">6. Copy-and-edit script templates</h2>
+        <p class="section-description">Each example is a complete, standalone starting point. Save the code in a <code>.py</code> file and change the marked inputs to fit your task.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Template: a clean script skeleton</h3>
+            <p>Put reusable work in functions and keep the entry point at the bottom of the file.</p>
+            <pre data-language="python"><code>def main():
+    """Run the script."""
+    name = input("Your name: ").strip()
+    if not name:
+        print("Please enter a name.")
+        return 1
+
+    print(f"Hello, {name}!")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre>
+            <p class="note">Returning an exit code makes the result visible to other scripts and tools: zero usually means success.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Template: count words in a text file</h3>
+            <p>This read-only command-line script accepts a filename and reports how many whitespace-separated words it contains.</p>
+            <pre data-language="python"><code>import argparse
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Count words in a UTF-8 text file."
+    )
+    parser.add_argument("file", type=Path, help="text file to read")
+    args = parser.parse_args()
+
+    try:
+        text = args.file.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        parser.error(f"cannot read {args.file}: {error}")
+
+    print(f"{args.file}: {len(text.split())} words")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre>
+            <p class="note">Run it as <code>python word_count.py notes.txt</code> (or use <code>python3</code>/<code>py</code> for your system).</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Template: inspect and pretty-print JSON</h3>
+            <p>This script reads a JSON file and prints formatted JSON without changing the source file.</p>
+            <pre data-language="python"><code>import argparse
+import json
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Display a JSON file in a readable format."
+    )
+    parser.add_argument("file", type=Path, help="JSON file to inspect")
+    args = parser.parse_args()
+
+    try:
+        data = json.loads(args.file.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        parser.error(f"cannot read valid JSON from {args.file}: {error}")
+
+    print(json.dumps(data, indent=2, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre>
+            <p class="note">Run it as <code>python show_json.py settings.json</code>. Keep secrets out of files you share or commit.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="practice">
+        <h2 class="section-heading">7. Small challenges</h2>
+        <p class="section-description">Try each one before opening its hint. Change the sample values and see what happens.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Challenge: make a numbered list</h3>
+            <p>Use <code>enumerate()</code> to print each language with a number starting at 1.</p>
+            <details>
+              <summary>Show one answer</summary>
+              <pre data-language="python"><code>languages = ["Python", "Ruby", "Go"]
+
+for number, language in enumerate(languages, start=1):
+    print(f"{number}. {language}")</code></pre>
+            </details>
+          </article>
+          <article class="lesson-card">
+            <h3>Challenge: keep only passing scores</h3>
+            <p>Build a new list containing scores that are at least 60.</p>
+            <details>
+              <summary>Show one answer</summary>
+              <pre data-language="python"><code>scores = [55, 82, 61, 43]
+passing = [score for score in scores if score >= 60]
+
+print(passing)</code></pre>
+            </details>
+          </article>
+          <article class="lesson-card">
+            <h3>Challenge: make a reusable greeting</h3>
+            <p>Write a function that takes a name and returns <code>Welcome, NAME!</code>.</p>
+            <details>
+              <summary>Show one answer</summary>
+              <pre data-language="python"><code>def welcome(name):
+    return f"Welcome, {name}!"
+
+
+print(welcome("Mina"))</code></pre>
+            </details>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="next-steps">
+        <h2 class="section-heading">8. Keep learning and build good habits</h2>
+        <p class="section-description">Start with a tiny problem you actually want to solve. Add one feature at a time, test it with a few inputs, and keep a copy of the last working version.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Read the traceback from the bottom up</h3>
+            <p>The last line names the exception and usually explains what went wrong. Use the filename and line number above it to find the relevant code.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Prefer clear code over clever code</h3>
+            <p>Choose descriptive names, keep functions focused, and split a long expression into named steps when that improves readability.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Start with the standard library</h3>
+            <p>Modules such as <code>pathlib</code>, <code>json</code>, <code>csv</code>, <code>argparse</code>, and <code>collections</code> solve many common scripting needs without installing anything.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Use a formatter and follow a style guide</h3>
+            <p>Consistent formatting makes code easier to review. PEP 8 is the official style guide; tools such as formatters can apply many conventions automatically.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <p class="no-results" id="no-results" hidden>No matching lessons. Try a shorter search.</p>
+
+    <section class="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Official Python references</h2>
+      <p>This guide is a practical introduction, not a complete language reference. Use the official documentation to confirm details and explore further.</p>
+      <ul>
+        <li><a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Download Python</a></li>
+        <li><a href="https://docs.python.org/3/tutorial/index.html" target="_blank" rel="noopener noreferrer">The Python Tutorial</a></li>
+        <li><a href="https://docs.python.org/3/tutorial/introduction.html" target="_blank" rel="noopener noreferrer">An informal introduction to Python</a></li>
+        <li><a href="https://docs.python.org/3/tutorial/controlflow.html" target="_blank" rel="noopener noreferrer">Control flow tools</a></li>
+        <li><a href="https://docs.python.org/3/tutorial/datastructures.html" target="_blank" rel="noopener noreferrer">Data structures</a></li>
+        <li><a href="https://docs.python.org/3/tutorial/inputoutput.html" target="_blank" rel="noopener noreferrer">Input and output, including f-strings</a></li>
+        <li><a href="https://docs.python.org/3/tutorial/errors.html" target="_blank" rel="noopener noreferrer">Errors and exceptions</a></li>
+        <li><a href="https://docs.python.org/3/tutorial/modules.html" target="_blank" rel="noopener noreferrer">Modules and scripts</a></li>
+        <li><a href="https://docs.python.org/3/tutorial/stdlib.html" target="_blank" rel="noopener noreferrer">A tour of the standard library</a></li>
+        <li><a href="https://docs.python.org/3/library/venv.html" target="_blank" rel="noopener noreferrer">Virtual environments with venv</a></li>
+        <li><a href="https://docs.python.org/3/library/argparse.html" target="_blank" rel="noopener noreferrer">Command-line parsing with argparse</a></li>
+        <li><a href="https://docs.python.org/3/library/pathlib.html" target="_blank" rel="noopener noreferrer">Filesystem paths with pathlib</a></li>
+        <li><a href="https://docs.python.org/3/library/json.html" target="_blank" rel="noopener noreferrer">JSON support</a></li>
+        <li><a href="https://docs.python.org/3/library/csv.html" target="_blank" rel="noopener noreferrer">CSV file reading and writing</a></li>
+        <li><a href="https://docs.python.org/3/library/collections.html" target="_blank" rel="noopener noreferrer">Specialized collection types</a></li>
+        <li><a href="https://peps.python.org/pep-0008/" target="_blank" rel="noopener noreferrer">PEP 8 — Style Guide for Python Code</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Root Access Python Learning Guide · Learn one useful pattern, then build something small with it.</p>
+  </footer>
+
+  <script>
+    const searchInput = document.getElementById("lesson-search");
+    const resultCount = document.getElementById("result-count");
+    const noResults = document.getElementById("no-results");
+    const lessonItems = Array.from(document.querySelectorAll(".lesson-card"));
+    const lessonSections = Array.from(document.querySelectorAll(".lesson-section"));
+    const lessonText = new Map(
+      lessonItems.map(item => [item, item.textContent.toLowerCase()])
+    );
+
+    document.querySelectorAll("pre[data-language] code").forEach(code => {
+      const pre = code.parentElement;
+      const button = document.createElement("button");
+      const feedback = document.createElement("span");
+      let resetTimer;
+
+      button.className = "copy-button";
+      button.type = "button";
+      button.textContent = "Copy code";
+      button.setAttribute("aria-label", "Copy code to clipboard");
+      button.title = "Copy this code to your clipboard";
+
+      feedback.className = "copy-feedback";
+      feedback.setAttribute("role", "status");
+      feedback.setAttribute("aria-live", "polite");
+      feedback.setAttribute("aria-atomic", "true");
+
+      pre.append(button, feedback);
+
+      button.addEventListener("click", async () => {
+        if (resetTimer) window.clearTimeout(resetTimer);
+
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+          button.textContent = "Try again";
+          feedback.textContent = "Clipboard access is unavailable. Select the code and copy it manually.";
+          return;
+        }
+
+        button.disabled = true;
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = "Copied!";
+          feedback.textContent = "Code copied to clipboard.";
+          resetTimer = window.setTimeout(() => {
+            button.textContent = "Copy code";
+            feedback.textContent = "";
+          }, 1600);
+        } catch {
+          button.textContent = "Try again";
+          feedback.textContent = "Copy failed. Select the code and copy it manually.";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
+
+    function filterLessons() {
+      const query = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      lessonItems.forEach(item => {
+        const matches = lessonText.get(item).includes(query);
+        item.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      lessonSections.forEach(section => {
+        section.hidden = !section.querySelector(".lesson-card:not([hidden])");
+      });
+
+      noResults.hidden = visibleCount > 0;
+      resultCount.textContent = query
+        ? `${visibleCount} ${visibleCount === 1 ? "lesson" : "lessons"} found`
+        : `${visibleCount} lessons available`;
+    }
+
+    searchInput.addEventListener("input", filterLessons);
+    filterLessons();
+  </script>
+</body>
+</html>

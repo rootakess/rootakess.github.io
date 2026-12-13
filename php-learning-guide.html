@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Learn practical PHP scripting with clear examples, modern language features, safe output, and beginner exercises." />
+  <title>Learn PHP — Root Access</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b0f19;
+      --surface: #111827;
+      --surface-raised: #151f30;
+      --border: #26354a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --warm: #c4b5fd;
+      --warm-soft: rgba(167, 139, 250, 0.12);
+      --success: #6ee7b7;
+      --warning: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: var(--accent); }
+
+    a:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.92);
+    }
+
+    .header-inner {
+      width: min(100% - 2rem, 1120px);
+      min-height: 64px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      color: var(--text);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .back-link {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    main {
+      width: min(100% - 2rem, 1040px);
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: clamp(3rem, 8vw, 6rem) 0 2.5rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 0.85rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 7vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    h1 span {
+      color: var(--warm);
+    }
+
+    .hero-copy {
+      max-width: 700px;
+      margin: 1rem auto 0;
+      color: #cbd5e1;
+      font-size: 1.08rem;
+    }
+
+    .hero-badges {
+      margin-top: 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+    }
+
+    .hero-badges span {
+      padding: 0.3rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .section-nav {
+      margin: 0 0 1.5rem;
+      padding: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .section-nav a {
+      padding: 0.38rem 0.72rem;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+
+    .section-nav a:hover {
+      background: var(--surface-raised);
+      color: var(--text);
+    }
+
+    .tip-banner {
+      margin: 0 0 1rem;
+      padding: 1rem 1.15rem;
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      border-radius: 12px;
+      background: var(--warm-soft);
+      color: #ede9fe;
+    }
+
+    .tip-banner strong { color: var(--warm); }
+
+    .search-panel {
+      margin: 0 0 2rem;
+      padding: 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .search-panel label {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-weight: 700;
+    }
+
+    #lesson-search {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid #40516a;
+      border-radius: 9px;
+      background: #0b1220;
+      color: var(--text);
+      font: inherit;
+    }
+
+    #lesson-search::placeholder { color: #8290a4; }
+
+    #result-count {
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .lesson-section {
+      margin: 0 0 2.75rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    .section-heading {
+      margin: 0 0 0.25rem;
+      font-size: clamp(1.45rem, 4vw, 1.9rem);
+      letter-spacing: -0.02em;
+    }
+
+    .section-description {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 0.9rem;
+    }
+
+    .lesson-card {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .lesson-card h3 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .lesson-card p {
+      margin: 0.45rem 0 0.75rem;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .lesson-card .note {
+      margin-top: 0.65rem;
+      color: #fcd34d;
+      font-size: 0.85rem;
+    }
+
+    pre {
+      margin: 0;
+      padding: 0.8rem 0.9rem;
+      overflow-x: auto;
+      border: 1px solid #26354a;
+      border-radius: 8px;
+      background: #080d16;
+      color: #bae6fd;
+      font: 0.88rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+      white-space: pre;
+    }
+
+    pre code {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+    }
+
+    code {
+      padding: 0.08rem 0.3rem;
+      border-radius: 4px;
+      background: #080d16;
+      color: #bae6fd;
+      font: 0.92em ui-monospace, SFMono-Regular, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .practice-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .practice-card h3 { margin: 0 0 0.45rem; font-size: 1rem; }
+    .practice-card p { margin: 0.35rem 0; color: var(--muted); }
+
+    .practice-card details {
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .practice-card summary {
+      width: fit-content;
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .practice-card pre { margin-top: 0.65rem; }
+
+    .quick-start,
+    .no-results,
+    .sources {
+      margin: 0 0 2rem;
+      padding: clamp(1rem, 3vw, 1.5rem);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .quick-start h2,
+    .sources h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.35rem;
+    }
+
+    .quick-start p,
+    .sources p {
+      margin: 0 0 0.8rem;
+      color: var(--muted);
+    }
+
+    .no-results { color: var(--muted); }
+    [hidden] { display: none !important; }
+
+    .sources ul {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    .sources li + li { margin-top: 0.35rem; }
+
+    footer {
+      margin-top: 3rem;
+      padding: 1.5rem 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 600px) {
+      .header-inner { min-height: 58px; }
+      .brand { font-size: 0.94rem; }
+      .back-link { font-size: 0.82rem; }
+      .section-nav { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">Root Access</a>
+      <a class="back-link" href="index.html">← Back to homepage</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">PHP 8+ · Learn by doing</span>
+      <h1>PHP, made <span>practical</span></h1>
+      <p class="hero-copy">
+        Pick up the building blocks, learn a few modern shortcuts, and write scripts
+        that are easier to read and safer to use.
+      </p>
+      <div class="hero-badges" aria-label="Guide features">
+        <span>Short examples</span>
+        <span>Beginner-friendly</span>
+        <span>No framework required</span>
+      </div>
+    </section>
+
+    <nav class="section-nav" aria-label="Learning topics">
+      <a href="#first-steps">First steps</a>
+      <a href="#core-building-blocks">Building blocks</a>
+      <a href="#flow">Control flow</a>
+      <a href="#modern-shortcuts">Modern shortcuts</a>
+      <a href="#functions">Functions</a>
+      <a href="#safer-scripts">Safer scripts</a>
+      <a href="#practice">Practice</a>
+      <a href="#next-steps">Keep learning</a>
+    </nav>
+
+    <aside class="tip-banner">
+      <strong>Quick mental model:</strong> PHP runs on a server (or in a local PHP
+      runtime) and can build a response such as HTML or JSON. The examples below are
+      snippets to learn from; they do not execute inside this webpage.
+    </aside>
+
+    <section class="quick-start">
+      <h2>Start in three steps</h2>
+      <p>Save a snippet as <code>hello.php</code>, open a terminal in that folder, then run it with PHP installed:</p>
+      <pre><code>php -v
+php hello.php
+php -l hello.php</code></pre>
+      <p><code>-l</code> checks a PHP file for syntax errors without running it. The PHP command-line options depend on your installation.</p>
+    </section>
+
+    <section class="search-panel" aria-label="Search lessons">
+      <label for="lesson-search">Search a concept or example</label>
+      <input id="lesson-search" type="search" placeholder="Try “strict”, “array”, “HTML”, or “match”" autocomplete="off" />
+      <p id="result-count" role="status" aria-live="polite">Search filters the lesson cards below.</p>
+    </section>
+
+    <div id="lesson-content">
+      <section class="lesson-section" id="first-steps">
+        <h2 class="section-heading">1. First steps</h2>
+        <p class="section-description">PHP files use PHP tags; variables begin with <code>$</code>, and statements usually end with a semicolon.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Your first output</h3>
+            <p><code>echo</code> writes text into the response. Double quotes allow simple variable interpolation.</p>
+            <pre><code>&lt;?php
+$name = 'Mina';
+echo "Hello, {$name}!\n";</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Use meaningful variable names</h3>
+            <p>PHP variables are case-sensitive. Prefer a clear name over a clever abbreviation.</p>
+            <pre><code>&lt;?php
+$itemCount = 3;
+$isReady = true;</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Check your types</h3>
+            <p>PHP has values such as strings, integers, floats, booleans, arrays, objects, and <code>null</code>. Knowing the type helps you choose the right operation.</p>
+            <pre><code>&lt;?php
+$price = 19.99;
+$quantity = 2;
+$total = $price * $quantity;</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="core-building-blocks">
+        <h2 class="section-heading">2. Building blocks</h2>
+        <p class="section-description">Arrays collect values; associative arrays give those values readable keys.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>A list of values</h3>
+            <p>Use an array when one variable needs to hold multiple items.</p>
+            <pre><code>&lt;?php
+$colors = ['blue', 'green', 'gold'];
+echo $colors[0]; // blue</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Named values</h3>
+            <p>Associative arrays map keys to values, making records easier to read.</p>
+            <pre><code>&lt;?php
+$user = [
+    'name' => 'Mina',
+    'active' => true,
+];
+
+echo $user['name'];</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Join strings with a dot</h3>
+            <p>The dot operator concatenates strings. Interpolation is convenient inside double quotes.</p>
+            <pre><code>&lt;?php
+$firstName = 'Mina';
+$message = 'Welcome, ' . $firstName;
+$shortMessage = "Welcome, {$firstName}";</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="flow">
+        <h2 class="section-heading">3. Make decisions and repeat work</h2>
+        <p class="section-description">Use conditions for choices and loops for repeated tasks.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Compare values strictly</h3>
+            <p><code>===</code> checks both value and type. It avoids many surprises from automatic type conversion.</p>
+            <pre><code>&lt;?php
+$submittedId = '42';
+$expectedId = 42;
+
+var_dump($submittedId == $expectedId);  // true
+var_dump($submittedId === $expectedId); // false</code></pre>
+            <p class="note">A useful default: use <code>===</code> and <code>!==</code> unless loose comparison is intentional.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Branch with <code>if</code></h3>
+            <p>Put the condition in parentheses and the statements in braces.</p>
+            <pre><code>&lt;?php
+$itemCount = 3;
+
+if ($itemCount > 0) {
+    echo 'Items are available';
+} else {
+    echo 'The list is empty';
+}</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Loop with <code>foreach</code></h3>
+            <p>Use <code>foreach</code> to visit each array value. Add a key variable when the key is useful.</p>
+            <pre><code>&lt;?php
+$colors = ['blue', 'green'];
+foreach ($colors as $color) {
+    echo $color . "\n";
+}
+
+$user = ['name' => 'Mina', 'active' => true];
+foreach ($user as $key => $value) {
+    echo "{$key}: {$value}\n";
+}</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Stop or skip a loop</h3>
+            <p><code>break</code> exits a loop; <code>continue</code> skips the rest of the current iteration.</p>
+            <pre><code>&lt;?php
+$scores = [82, -1, 61];
+
+foreach ($scores as $score) {
+    if ($score < 0) {
+        continue;
+    }
+
+    echo $score;
+}</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="modern-shortcuts">
+        <h2 class="section-heading">4. Handy modern shortcuts</h2>
+        <p class="section-description">These patterns help keep everyday scripts concise. Version labels matter when sharing code with older servers.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Fallback with <code>??</code></h3>
+            <p>Use the null-coalescing operator when a value may be missing or <code>null</code>.</p>
+            <pre><code>&lt;?php
+$user = ['nickname' => null];
+$displayName = $user['nickname'] ?? 'Guest';</code></pre>
+            <p class="note">Unlike <code>?:</code>, this does not treat an empty string or <code>0</code> as missing.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Set a default once with <code>??=</code></h3>
+            <p>Assign a fallback only when the variable is missing or <code>null</code>. Available since PHP 7.4.</p>
+            <pre><code>&lt;?php
+$settings = [];
+$settings['theme'] ??= 'light';</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Choose a value with <code>match</code></h3>
+            <p>PHP 8+. <code>match</code> compares strictly, returns a value, and does not fall through.</p>
+            <pre><code>&lt;?php
+$status = 'new';
+
+$label = match ($status) {
+    'new' => 'Just added',
+    'live', 'ready' => 'Available',
+    default => 'Coming soon',
+};</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Safely follow an optional chain</h3>
+            <p>PHP 8+. The nullsafe operator stops the chain and returns <code>null</code> if an object in the chain is <code>null</code>.</p>
+            <pre><code>&lt;?php
+$user = null;
+$city = $user?->profile?->city;</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Filter with an arrow function</h3>
+            <p>Arrow functions make short callbacks compact. This example keeps scores of 60 or higher.</p>
+            <pre><code>&lt;?php
+$scores = [55, 82, 61, 43];
+
+$passingScores = array_filter(
+    $scores,
+    fn ($score) => $score >= 60
+);</code></pre>
+            <p class="note">Arrow functions were added in PHP 7.4. <code>array_filter</code> preserves original array keys.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Call with named arguments</h3>
+            <p>PHP 8+. Names can make a call clearer when a function has several optional parameters.</p>
+            <pre><code>&lt;?php
+function sendMessage(
+    string $to,
+    string $message,
+    bool $urgent = false
+): void {
+    // Send the message here.
+}
+
+sendMessage(to: 'Mina', message: 'Hello', urgent: true);</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Use an enum for a fixed set of choices</h3>
+            <p>PHP 8.1+. Enums model a small, known set of valid states.</p>
+            <pre><code>&lt;?php
+enum OrderStatus
+{
+    case Pending;
+    case Paid;
+    case Shipped;
+}
+
+$status = OrderStatus::Paid;</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Know when a key exists</h3>
+            <p><code>isset</code> is false for a missing key or a key whose value is <code>null</code>. Use <code>array_key_exists</code> to distinguish those cases.</p>
+            <pre><code>&lt;?php
+$settings = ['theme' => null];
+
+isset($settings['theme']); // false
+array_key_exists('theme', $settings); // true</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="functions">
+        <h2 class="section-heading">5. Write small, typed functions</h2>
+        <p class="section-description">A function gives a task a name, takes inputs, and can return a result.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Parameters and return types</h3>
+            <p>Type declarations make expected inputs and outputs easier to understand and help catch mistakes.</p>
+            <pre><code>&lt;?php
+function greet(string $name): string
+{
+    return "Hello, {$name}!";
+}
+
+echo greet('Mina');</code></pre>
+          </article>
+          <article class="lesson-card">
+            <h3>Opt into strict scalar typing</h3>
+            <p>Place <code>declare(strict_types=1);</code> at the top of a PHP file to request stricter scalar type checks for calls made from that file.</p>
+            <pre><code>&lt;?php
+declare(strict_types=1);
+
+function double(int $number): int
+{
+    return $number * 2;
+}</code></pre>
+            <p class="note">Strict typing is a file-level choice; it does not replace input validation.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Return early to reduce nesting</h3>
+            <p>Handle an invalid case near the top, then keep the main path easy to scan.</p>
+            <pre><code>&lt;?php
+$subtotal = 45.0;
+
+function shippingCost(float $subtotal): float
+{
+    if ($subtotal <= 0) {
+        return 0.0;
+    }
+
+    return $subtotal >= 50 ? 0.0 : 5.0;
+}
+
+echo shippingCost($subtotal);</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="safer-scripts">
+        <h2 class="section-heading">6. Make scripts safer</h2>
+        <p class="section-description">Treat outside data as untrusted. Validate it for your needs and encode it for the place you display it.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Validate input before using it</h3>
+            <p>Form data can be absent or have an unexpected shape. Check it before relying on it.</p>
+            <pre><code>&lt;?php
+$name = $_POST['name'] ?? null;
+
+if (!is_string($name) || trim($name) === '') {
+    throw new InvalidArgumentException('Name is required.');
+}</code></pre>
+            <p class="note">Validation answers “is this acceptable?”; output encoding answers “how do I safely display it?”</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Escape text for HTML</h3>
+            <p>When placing untrusted text in HTML, encode special characters for that output context.</p>
+            <pre><code>&lt;?php
+$safeName = htmlspecialchars(
+    $name,
+    ENT_QUOTES | ENT_SUBSTITUTE,
+    'UTF-8'
+);
+
+echo "&lt;p&gt;Hello, {$safeName}&lt;/p&gt;";</code></pre>
+            <p class="note">HTML escaping is context-specific; it is not a substitute for validation or safe SQL.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Use a prepared statement for SQL</h3>
+            <p>Keep user-supplied values separate from SQL text with PDO placeholders.</p>
+            <pre><code>&lt;?php
+$statement = $pdo->prepare(
+    'SELECT id FROM users WHERE email = :email'
+);
+$statement->execute(['email' => $email]);</code></pre>
+            <p class="note">Do not build SQL by concatenating input into the query string.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Handle expected failures clearly</h3>
+            <p>Catch a specific exception when you can recover or show a useful message; don't hide errors with the <code>@</code> operator.</p>
+            <pre><code>&lt;?php
+function positivePrice(float $price): float
+{
+    if ($price < 0) {
+        throw new InvalidArgumentException('Price cannot be negative.');
+    }
+
+    return $price;
+}
+
+try {
+    echo positivePrice(-1);
+} catch (InvalidArgumentException $error) {
+    echo $error->getMessage();
+}</code></pre>
+            <p class="note">Functions can also return <code>false</code> on failure; check each function's documentation for its behavior.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="practice">
+        <h2 class="section-heading">7. Tiny practice challenges</h2>
+        <p class="section-description">Try each task before opening the hint. Small wins make the syntax stick.</p>
+        <div class="lesson-grid">
+          <article class="practice-card">
+            <h3>Challenge: make a greeting</h3>
+            <p>Write a function that accepts a name and returns <code>Welcome, NAME!</code>.</p>
+            <details>
+              <summary>Show one answer</summary>
+              <pre><code>&lt;?php
+function welcome(string $name): string
+{
+    return "Welcome, {$name}!";
+}</code></pre>
+            </details>
+          </article>
+          <article class="practice-card">
+            <h3>Challenge: keep passing scores</h3>
+            <p>Given <code>[55, 82, 61, 43]</code>, create a new array containing scores of at least 60.</p>
+            <details>
+              <summary>Show one answer</summary>
+              <pre><code>&lt;?php
+$scores = [55, 82, 61, 43];
+$passing = array_filter(
+    $scores,
+    fn ($score) => $score >= 60
+);</code></pre>
+            </details>
+          </article>
+          <article class="practice-card">
+            <h3>Challenge: choose a status label</h3>
+            <p>Use <code>match</code> to map <code>'done'</code> to <code>'Complete'</code>, with a fallback for other values.</p>
+            <details>
+              <summary>Show one answer</summary>
+              <pre><code>&lt;?php
+$status = 'done';
+
+$label = match ($status) {
+    'done' => 'Complete',
+    default => 'In progress',
+};</code></pre>
+            </details>
+          </article>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="next-steps">
+        <h2 class="section-heading">8. Keep learning</h2>
+        <p class="section-description">When the basics feel comfortable, follow the official manual and build a small project one feature at a time.</p>
+        <div class="lesson-grid">
+          <article class="lesson-card">
+            <h3>Read the error, then check the line</h3>
+            <p>Use <code>php -l file.php</code> for syntax checks. Read the full error message and verify the referenced file and line before changing code.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Build a small project</h3>
+            <p>Try a command-line quiz, a task list saved to a file, or a simple form with input validation. Add one feature at a time.</p>
+          </article>
+          <article class="lesson-card">
+            <h3>Explore web programming next</h3>
+            <p>Learn HTTP requests, forms, sessions, templates, database access with PDO, and how to configure a development server.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <p class="no-results" id="no-results" hidden>No matching lessons. Try a shorter search.</p>
+
+    <section class="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Official PHP manual</h2>
+      <p>Examples in this guide are original learning snippets based on the PHP language reference and documentation.</p>
+      <ul>
+        <li><a href="https://www.php.net/manual/en/tutorial.php" target="_blank" rel="noopener noreferrer">A simple tutorial</a></li>
+        <li><a href="https://www.php.net/manual/en/language.basic-syntax.php" target="_blank" rel="noopener noreferrer">Basic syntax</a></li>
+        <li><a href="https://www.php.net/manual/en/language.types.php" target="_blank" rel="noopener noreferrer">Types, including arrays and strings</a></li>
+        <li><a href="https://www.php.net/manual/en/control-structures.if.php" target="_blank" rel="noopener noreferrer">The if statement</a></li>
+        <li><a href="https://www.php.net/manual/en/control-structures.foreach.php" target="_blank" rel="noopener noreferrer">The foreach loop</a></li>
+        <li><a href="https://www.php.net/manual/en/functions.user-defined.php" target="_blank" rel="noopener noreferrer">User-defined functions</a></li>
+        <li><a href="https://www.php.net/manual/en/functions.arrow.php" target="_blank" rel="noopener noreferrer">Arrow functions (PHP 7.4+)</a></li>
+        <li><a href="https://www.php.net/manual/en/functions.arguments.php#functions.named-arguments" target="_blank" rel="noopener noreferrer">Named arguments (PHP 8+)</a></li>
+        <li><a href="https://www.php.net/manual/en/language.types.declarations.php" target="_blank" rel="noopener noreferrer">Type declarations</a></li>
+        <li><a href="https://www.php.net/manual/en/language.operators.comparison.php" target="_blank" rel="noopener noreferrer">Comparison and null-coalescing operators</a></li>
+        <li><a href="https://www.php.net/manual/en/control-structures.match.php" target="_blank" rel="noopener noreferrer">The match expression (PHP 8+)</a></li>
+        <li><a href="https://www.php.net/manual/en/migration80.new-features.php" target="_blank" rel="noopener noreferrer">PHP 8.0 new features, including the nullsafe operator</a></li>
+        <li><a href="https://www.php.net/manual/en/language.types.enumerations.php" target="_blank" rel="noopener noreferrer">Enumerations (PHP 8.1+)</a></li>
+        <li><a href="https://www.php.net/manual/en/features.commandline.options.php" target="_blank" rel="noopener noreferrer">PHP command-line options</a></li>
+        <li><a href="https://www.php.net/manual/en/function.htmlspecialchars.php" target="_blank" rel="noopener noreferrer">htmlspecialchars</a></li>
+        <li><a href="https://www.php.net/manual/en/pdo.prepared-statements.php" target="_blank" rel="noopener noreferrer">PDO prepared statements</a></li>
+        <li><a href="https://www.php.net/manual/en/language.variables.external.php" target="_blank" rel="noopener noreferrer">Variables from external sources</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Root Access PHP Learning Guide · Learn one pattern, then practice it in a real PHP runtime.</p>
+  </footer>
+
+  <script>
+    const searchInput = document.getElementById("lesson-search");
+    const resultCount = document.getElementById("result-count");
+    const noResults = document.getElementById("no-results");
+    const lessonItems = Array.from(document.querySelectorAll(".lesson-card, .practice-card"));
+    const lessonSections = Array.from(document.querySelectorAll(".lesson-section"));
+
+    function filterLessons() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      let visibleCount = 0;
+
+      lessonItems.forEach(item => {
+        const matches = item.textContent.toLocaleLowerCase().includes(query);
+        item.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      lessonSections.forEach(section => {
+        section.hidden = !section.querySelector(".lesson-card:not([hidden]), .practice-card:not([hidden])");
+      });
+
+      noResults.hidden = visibleCount > 0;
+      resultCount.textContent = query
+        ? `${visibleCount} ${visibleCount === 1 ? "lesson" : "lessons"} found`
+        : `${visibleCount} lessons available`;
+    }
+
+    searchInput.addEventListener("input", filterLessons);
+    filterLessons();
+  </script>
+</body>
+</html>
