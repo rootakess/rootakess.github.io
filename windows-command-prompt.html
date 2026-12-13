@@ -220,8 +220,9 @@
     }
 
     .command-card pre {
+      position: relative;
       margin: 0;
-      padding: 0.7rem 0.8rem;
+      padding: 2.55rem 0.8rem 0.7rem;
       overflow-x: auto;
       border: 1px solid #26354a;
       border-radius: 8px;
@@ -232,6 +233,39 @@
     }
 
     .command-card code { font: inherit; }
+
+    .command-card pre code { display: block; }
+
+    .copy-button {
+      position: absolute;
+      top: 0.4rem;
+      right: 0.4rem;
+      padding: 0.28rem 0.55rem;
+      border: 1px solid #40516a;
+      border-radius: 7px;
+      background: var(--surface-raised);
+      color: var(--text);
+      font: 700 0.76rem/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      cursor: pointer;
+    }
+
+    .copy-button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .copy-button:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+
+    .copy-feedback {
+      position: absolute;
+      top: 0.48rem;
+      left: 0.8rem;
+      color: var(--muted);
+      font: 0.76rem/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
 
     .command-card .caution {
       margin: 0.7rem 0 0;
@@ -634,13 +668,62 @@ ipconfig /?</code></pre>
     const noResults = document.getElementById("no-results");
     const commandCards = Array.from(document.querySelectorAll(".command-card"));
     const commandSections = Array.from(document.querySelectorAll(".command-section"));
+    const commandText = new Map(
+      commandCards.map(card => [card, card.textContent.toLowerCase()])
+    );
+
+    document.querySelectorAll("pre code").forEach(code => {
+      const pre = code.parentElement;
+      const button = document.createElement("button");
+      const feedback = document.createElement("span");
+      let resetTimer;
+
+      button.className = "copy-button";
+      button.type = "button";
+      button.textContent = "Copy code";
+      button.setAttribute("aria-label", "Copy code to clipboard");
+      button.title = "Copy this command to your clipboard";
+
+      feedback.className = "copy-feedback";
+      feedback.setAttribute("role", "status");
+      feedback.setAttribute("aria-live", "polite");
+      feedback.setAttribute("aria-atomic", "true");
+
+      pre.append(button, feedback);
+
+      button.addEventListener("click", async () => {
+        if (resetTimer) window.clearTimeout(resetTimer);
+
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+          button.textContent = "Try again";
+          feedback.textContent = "Clipboard access is unavailable. Select the command and copy it manually.";
+          return;
+        }
+
+        button.disabled = true;
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = "Copied!";
+          feedback.textContent = "Command copied to clipboard.";
+          resetTimer = window.setTimeout(() => {
+            button.textContent = "Copy code";
+            feedback.textContent = "";
+          }, 1600);
+        } catch {
+          button.textContent = "Try again";
+          feedback.textContent = "Copy failed. Select the command and copy it manually.";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
 
     function filterCommands() {
       const query = searchInput.value.trim().toLocaleLowerCase();
       let visibleCount = 0;
 
       commandCards.forEach(card => {
-        const matches = card.textContent.toLocaleLowerCase().includes(query);
+        const matches = commandText.get(card).includes(query);
         card.hidden = !matches;
         if (matches) visibleCount += 1;
       });
