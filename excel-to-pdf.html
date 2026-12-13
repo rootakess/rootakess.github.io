@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Convert Excel spreadsheets to PDF in your browser." />
+  <title>Excel to PDF — Root Access</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b0f19;
+      --surface: #111827;
+      --border: #26354a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #6ee7b7;
+      --error: #fda4af;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: inherit; }
+
+    header {
+      padding: 1rem max(1rem, calc((100% - 760px) / 2));
+      border-bottom: 1px solid var(--border);
+    }
+
+    header a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    header a:hover { color: var(--accent); }
+
+    main {
+      width: min(100% - 2rem, 680px);
+      margin: 0 auto;
+      padding: 4rem 0;
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(2.2rem, 7vw, 3.5rem);
+      line-height: 1.1;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .intro {
+      margin: 0.8rem 0 2rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .converter {
+      padding: clamp(1rem, 4vw, 2rem);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+
+    .drop-zone {
+      min-height: 180px;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .drop-zone.dragging {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .drop-zone[aria-disabled="true"] { opacity: 0.6; }
+
+    .drop-title { margin: 0; font-weight: 700; }
+    .drop-help { margin: 0.35rem 0 1rem; color: var(--muted); font-size: 0.9rem; }
+
+    .file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .button {
+      min-height: 44px;
+      padding: 0.65rem 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #06121a;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .button:hover:not(:disabled) { filter: brightness(1.08); }
+    .button:disabled { cursor: not-allowed; opacity: 0.5; }
+    .file-input:focus-visible + .button { outline: 3px solid white; outline-offset: 3px; }
+
+    #file-name {
+      margin: 1rem 0 0;
+      overflow-wrap: anywhere;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    #convert-button { width: 100%; margin-top: 1rem; }
+
+    #status {
+      min-height: 1.6em;
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    #status.error { color: var(--error); }
+    #status.success { color: var(--success); }
+
+    .privacy-note {
+      margin: 1.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    #document-preview {
+      width: min(1100px, 100%);
+      margin: 1.5rem auto;
+      padding: 24px;
+      background: #fff;
+      color: #111;
+      font: 9pt/1.35 Arial, sans-serif;
+    }
+
+    #document-preview[hidden] { display: none; }
+    #document-preview .sheet + .sheet { break-before: page; page-break-before: always; }
+    #document-preview h2 {
+      margin: 0 0 12px;
+      color: #111;
+      font-size: 14pt;
+      overflow-wrap: anywhere;
+    }
+
+    #document-preview table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+
+    #document-preview td {
+      padding: 3px 5px;
+      border: 1px solid #9ca3af;
+      overflow-wrap: anywhere;
+      vertical-align: top;
+    }
+
+    #document-preview tr:first-child td {
+      background: #e5e7eb;
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      main { padding: 3rem 0; }
+      .button { width: 100%; }
+      #document-preview { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html">← Back to Root Access</a>
+  </header>
+
+  <main>
+    <h1>Excel to <span>PDF</span></h1>
+    <p class="intro">Convert an Excel workbook to PDF.</p>
+
+    <section class="converter" aria-label="Excel to PDF converter">
+      <div class="drop-zone" id="drop-zone">
+        <p class="drop-title">Drop an Excel file here</p>
+        <p class="drop-help">or choose one from your device</p>
+        <input
+          class="file-input"
+          id="file-input"
+          type="file"
+          accept=".xlsx,.xls,.xlsm,.xlsb"
+          aria-label="Choose an Excel workbook"
+        />
+        <label class="button" for="file-input">Choose file</label>
+      </div>
+      <p id="file-name" aria-live="polite" hidden></p>
+      <button class="button" id="convert-button" type="button" disabled>Convert to PDF</button>
+      <p id="status" role="status" aria-live="polite">Choose an Excel file to get started.</p>
+      <p class="privacy-note">Your file stays on your device. Supports .xlsx, .xls, .xlsm, and .xlsb. Cell values and basic tables are converted; charts, macros, advanced formatting, and formulas without saved results may not be preserved.</p>
+    </section>
+
+    <div id="document-preview" aria-hidden="true" hidden></div>
+  </main>
+
+  <script>
+    const CONFIG = {
+      spreadsheetUrl: "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+      pdfLibraryUrl: "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js",
+      maxCells: 50000,
+      pdfOptions: {
+        margin: [10, 10, 10, 10],
+        image: { type: "jpeg", quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: false, logging: false },
+        jsPDF: { unit: "mm", format: "a4", orientation: "landscape" },
+        pagebreak: { mode: ["css", "legacy"] }
+      }
+    };
+
+    const SUPPORTED_EXTENSION = /\.(xlsx|xls|xlsm|xlsb)$/i;
+    const fileInput = document.getElementById("file-input");
+    const dropZone = document.getElementById("drop-zone");
+    const fileName = document.getElementById("file-name");
+    const convertButton = document.getElementById("convert-button");
+    const status = document.getElementById("status");
+    const preview = document.getElementById("document-preview");
+    let selectedFile = null;
+    let isConverting = false;
+    let librariesPromise = null;
+
+    function setStatus(message, state = "") {
+      status.textContent = message;
+      status.className = state;
+    }
+
+    function loadScript(url) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = url;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Could not load the conversion libraries. Check your internet connection."));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function loadLibraries() {
+      if (!librariesPromise) {
+        librariesPromise = (async () => {
+          if (!window.XLSX) await loadScript(CONFIG.spreadsheetUrl);
+          if (typeof window.html2pdf !== "function") await loadScript(CONFIG.pdfLibraryUrl);
+          if (!window.XLSX || typeof window.html2pdf !== "function") {
+            throw new Error("The conversion libraries did not initialize correctly.");
+          }
+        })();
+      }
+
+      try {
+        await librariesPromise;
+      } catch (error) {
+        librariesPromise = null;
+        throw error;
+      }
+    }
+
+    function updateConvertButton() {
+      convertButton.disabled = !selectedFile || isConverting;
+    }
+
+    function selectFile(file) {
+      if (!file || isConverting) return;
+      fileInput.value = "";
+
+      if (!SUPPORTED_EXTENSION.test(file.name)) {
+        selectedFile = null;
+        fileName.textContent = "";
+        fileName.hidden = true;
+        updateConvertButton();
+        setStatus("Please choose an Excel workbook (.xlsx, .xls, .xlsm, or .xlsb).", "error");
+        return;
+      }
+
+      selectedFile = file;
+      fileName.textContent = file.name;
+      fileName.hidden = false;
+      updateConvertButton();
+      setStatus("Ready to convert.");
+    }
+
+    function getCellText(sheet, row, column) {
+      const cell = sheet[window.XLSX.utils.encode_cell({ r: row, c: column })];
+      if (!cell || cell.v === undefined || cell.v === null) return "";
+      return cell.w ?? window.XLSX.utils.format_cell(cell);
+    }
+
+    function renderSheet(sheet, name, index, range) {
+      const section = document.createElement("section");
+      section.className = "sheet";
+      section.setAttribute("aria-label", `Worksheet ${name}`);
+
+      const heading = document.createElement("h2");
+      heading.textContent = name || `Sheet ${index + 1}`;
+      section.appendChild(heading);
+
+      const table = document.createElement("table");
+      const merges = new Map();
+      const coveredCells = new Set();
+
+      for (const merge of sheet["!merges"] || []) {
+        if (merge.s.r < range.s.r || merge.s.c < range.s.c ||
+            merge.s.r > range.e.r || merge.s.c > range.e.c) continue;
+
+        merges.set(`${merge.s.r},${merge.s.c}`, {
+          rowSpan: Math.min(merge.e.r, range.e.r) - merge.s.r + 1,
+          colSpan: Math.min(merge.e.c, range.e.c) - merge.s.c + 1
+        });
+
+        for (let row = merge.s.r; row <= Math.min(merge.e.r, range.e.r); row++) {
+          for (let column = merge.s.c; column <= Math.min(merge.e.c, range.e.c); column++) {
+            if (row !== merge.s.r || column !== merge.s.c) {
+              coveredCells.add(`${row},${column}`);
+            }
+          }
+        }
+      }
+
+      for (let row = range.s.r; row <= range.e.r; row++) {
+        const tableRow = document.createElement("tr");
+        for (let column = range.s.c; column <= range.e.c; column++) {
+          if (coveredCells.has(`${row},${column}`)) continue;
+
+          const cell = document.createElement("td");
+          const merge = merges.get(`${row},${column}`);
+          if (merge?.rowSpan > 1) cell.rowSpan = merge.rowSpan;
+          if (merge?.colSpan > 1) cell.colSpan = merge.colSpan;
+          cell.textContent = getCellText(sheet, row, column);
+          tableRow.appendChild(cell);
+        }
+        table.appendChild(tableRow);
+      }
+
+      section.appendChild(table);
+      return section;
+    }
+
+    function renderWorkbook(workbook) {
+      preview.replaceChildren();
+      let totalCells = 0;
+      let renderedSheets = 0;
+
+      workbook.SheetNames.forEach((name, index) => {
+        const sheet = workbook.Sheets[name];
+        if (!sheet["!ref"]) return;
+
+        const range = window.XLSX.utils.decode_range(sheet["!ref"]);
+        const cellCount = (range.e.r - range.s.r + 1) * (range.e.c - range.s.c + 1);
+        totalCells += cellCount;
+        if (totalCells > CONFIG.maxCells) {
+          throw new Error("This workbook has too many cells to convert in the browser. Try a smaller workbook or split it into smaller files.");
+        }
+
+        preview.appendChild(renderSheet(sheet, name, index, range));
+        renderedSheets++;
+      });
+
+      if (!renderedSheets) throw new Error("This workbook does not contain any populated worksheets.");
+    }
+
+    async function convertWorkbook() {
+      if (!selectedFile || isConverting) return;
+
+      const file = selectedFile;
+      isConverting = true;
+      fileInput.disabled = true;
+      dropZone.setAttribute("aria-disabled", "true");
+      updateConvertButton();
+
+      try {
+        setStatus("Loading converter…");
+        await loadLibraries();
+
+        setStatus("Reading workbook…");
+        const workbook = window.XLSX.read(await file.arrayBuffer(), {
+          type: "array",
+          cellDates: true
+        });
+
+        renderWorkbook(workbook);
+        preview.hidden = false;
+        preview.setAttribute("aria-hidden", "false");
+        setStatus("Creating PDF…");
+        await document.fonts.ready;
+
+        const filename = `${file.name.replace(SUPPORTED_EXTENSION, "") || "workbook"}.pdf`;
+        const pdfBlob = await window.html2pdf().set({
+          ...CONFIG.pdfOptions,
+          filename
+        }).from(preview).outputPdf("blob");
+
+        if (!(pdfBlob instanceof Blob) || pdfBlob.size < 1000) {
+          throw new Error("The generated PDF appears to be empty. Try another workbook.");
+        }
+        if (await pdfBlob.slice(0, 5).text() !== "%PDF-") {
+          throw new Error("The PDF could not be created correctly. Please try again.");
+        }
+
+        const downloadUrl = URL.createObjectURL(pdfBlob);
+        const downloadLink = document.createElement("a");
+        downloadLink.href = downloadUrl;
+        downloadLink.download = filename;
+        downloadLink.click();
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+        setStatus("PDF downloaded.", "success");
+      } catch (error) {
+        console.error("Excel to PDF conversion failed:", error);
+        setStatus(error instanceof Error ? error.message : "Could not convert this workbook.", "error");
+      } finally {
+        preview.replaceChildren();
+        preview.hidden = true;
+        preview.setAttribute("aria-hidden", "true");
+        fileInput.disabled = false;
+        dropZone.removeAttribute("aria-disabled");
+        isConverting = false;
+        updateConvertButton();
+      }
+    }
+
+    fileInput.addEventListener("change", () => selectFile(fileInput.files[0]));
+    convertButton.addEventListener("click", convertWorkbook);
+    dropZone.addEventListener("drop", event => {
+      event.preventDefault();
+      dropZone.classList.remove("dragging");
+      selectFile(event.dataTransfer.files[0]);
+    });
+    dropZone.addEventListener("dragenter", event => {
+      event.preventDefault();
+      if (!isConverting) dropZone.classList.add("dragging");
+    });
+    dropZone.addEventListener("dragover", event => event.preventDefault());
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragging"));
+  </script>
+</body>
+</html>
