@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="An evidence-based guide to Windows Registry safety and practical performance improvements for Windows 10 and 11." />
+  <title>Windows Registry &amp; Performance — Root Access</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b0f19;
+      --surface: #111827;
+      --surface-raised: #151f30;
+      --border: #26354a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.1);
+      --success: #6ee7b7;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: var(--accent); }
+
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.92);
+    }
+
+    .header-inner {
+      width: min(100% - 2rem, 1120px);
+      min-height: 64px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      color: var(--text);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .back-link {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    main {
+      width: min(100% - 2rem, 1040px);
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: clamp(3rem, 8vw, 6rem) 0 2.5rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 0.85rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .hero-copy {
+      max-width: 720px;
+      margin: 1rem auto 0;
+      color: #cbd5e1;
+      font-size: 1.08rem;
+    }
+
+    .section-nav {
+      margin: 0 0 1.5rem;
+      padding: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .section-nav a {
+      padding: 0.38rem 0.72rem;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+
+    .section-nav a:hover {
+      background: var(--surface-raised);
+      color: var(--text);
+    }
+
+    .key-message {
+      margin: 0 0 1rem;
+      padding: 1.15rem 1.25rem;
+      border: 1px solid rgba(110, 231, 183, 0.28);
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.08);
+      color: #d1fae5;
+    }
+
+    .key-message strong { color: var(--success); }
+
+    .safety-note {
+      margin: 0 0 2rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 12px;
+      background: var(--warning-soft);
+      color: #fde68a;
+    }
+
+    .safety-note strong { color: var(--warning); }
+
+    .search-panel {
+      margin-bottom: 2rem;
+      padding: 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .search-panel label {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-weight: 700;
+    }
+
+    #guide-search {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid #40516a;
+      border-radius: 9px;
+      background: #0b1220;
+      color: var(--text);
+      font: inherit;
+    }
+
+    #guide-search::placeholder { color: #8290a4; }
+
+    #result-count {
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .guide-section {
+      margin: 0 0 2.75rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    .section-heading {
+      margin: 0 0 0.25rem;
+      font-size: clamp(1.45rem, 4vw, 1.9rem);
+      letter-spacing: -0.02em;
+    }
+
+    .section-description {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 0.9rem;
+    }
+
+    .guide-card {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .guide-card h3 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .guide-card p {
+      margin: 0.45rem 0 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .guide-card .caution {
+      margin-top: 0.7rem;
+      color: #fcd34d;
+      font-size: 0.86rem;
+    }
+
+    kbd {
+      padding: 0.08rem 0.3rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #080d16;
+      color: var(--text);
+      font: 0.88em ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .steps {
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 0.9rem;
+      list-style: none;
+      counter-reset: steps;
+    }
+
+    .steps li {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      counter-increment: steps;
+    }
+
+    .steps li::before {
+      content: counter(steps, decimal-leading-zero);
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .steps strong { display: block; }
+    .steps span { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.92rem; }
+
+    code {
+      padding: 0.08rem 0.3rem;
+      border-radius: 4px;
+      background: #080d16;
+      color: #bae6fd;
+      font: 0.92em ui-monospace, SFMono-Regular, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .no-results,
+    .sources {
+      margin: 0 0 2rem;
+      padding: clamp(1rem, 3vw, 1.5rem);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .no-results { color: var(--muted); }
+    [hidden] { display: none !important; }
+
+    .sources h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.35rem;
+    }
+
+    .sources p {
+      margin: 0 0 0.8rem;
+      color: var(--muted);
+    }
+
+    .sources ul {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    .sources li + li { margin-top: 0.35rem; }
+
+    footer {
+      margin-top: 3rem;
+      padding: 1.5rem 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 600px) {
+      .header-inner { min-height: 58px; }
+      .brand { font-size: 0.94rem; }
+      .back-link { font-size: 0.82rem; }
+      .section-nav { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">Root Access</a>
+      <a class="back-link" href="index.html">← Back to homepage</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">Windows 10 &amp; 11 · Practical guidance</span>
+      <h1>Registry &amp; PC <span>Performance</span></h1>
+      <p class="hero-copy">
+        A careful, evidence-based guide to Registry Editor, safe backups, and Windows
+        performance improvements that address common causes instead of relying on
+        one-size-fits-all tweaks.
+      </p>
+    </section>
+
+    <nav class="section-nav" aria-label="Guide sections">
+      <a href="#start-here">Start here</a>
+      <a href="#safe-improvements">Safer improvements</a>
+      <a href="#registry-workflow">Registry workflow</a>
+      <a href="#avoid-tweaks">Tweaks to avoid</a>
+      <a href="#rollback">Rollback</a>
+      <a href="#sources">Sources</a>
+    </nav>
+
+    <aside class="key-message">
+      <strong>Bottom line:</strong> there is no universal Registry value that reliably
+      speeds up every Windows PC. Microsoft describes the Registry as configuration
+      data used by Windows and applications, and advises against editing data outside
+      your own application unless necessary. Start by measuring the slowdown and
+      using supported Windows settings.
+    </aside>
+
+    <aside class="safety-note">
+      <strong>Registry edits can break Windows or installed apps.</strong> Don't import
+      a <code>.reg</code> file or follow a tweak just because a website promises a speed
+      boost. Only change a specific value when current, trustworthy documentation tells
+      you exactly which key, value, type, and data apply to your Windows version.
+    </aside>
+
+    <section class="search-panel" aria-label="Search this guide">
+      <label for="guide-search">Find a topic</label>
+      <input id="guide-search" type="search" placeholder="Try “startup”, “backup”, or “Registry Editor”" autocomplete="off" />
+      <p id="result-count" role="status" aria-live="polite">Search filters the guide cards below.</p>
+    </section>
+
+    <div id="guide-content">
+      <section class="guide-section" id="start-here">
+        <h2 class="section-heading">Start here: find the actual bottleneck</h2>
+        <p class="section-description">A Registry edit cannot fix every performance problem. Identify what is slow before changing system settings.</p>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>Check resource usage</h3>
+            <p>Open Task Manager with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>. Look at CPU, Memory, and Disk use, then identify which app or process is using resources.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Separate startup delays from slow apps</h3>
+            <p>If boot or sign-in is slow, review the Startup apps list and its impact rating. If one application is slow, troubleshoot that application before changing Windows-wide settings.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Make one change at a time</h3>
+            <p>Record the symptom and a repeatable baseline, change one setting, restart if appropriate, and compare the same task. Otherwise it is hard to know what helped or caused a regression.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Expect hardware limits</h3>
+            <p>Microsoft notes that older hardware may not improve substantially through software changes. Registry edits cannot add memory, storage speed, or CPU capacity.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide-section" id="safe-improvements">
+        <h2 class="section-heading">Try supported improvements first</h2>
+        <p class="section-description">These steps target common causes Microsoft lists, and are easier to reverse than undocumented Registry changes.</p>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>Review startup apps</h3>
+            <p>Open <strong>Settings → Apps → Startup</strong> or Task Manager → <strong>Startup apps</strong>. Disable only apps you recognize and do not need at sign-in; keep security, driver, and hardware utilities enabled when unsure.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Free up storage carefully</h3>
+            <p>Open <strong>Settings → System → Storage</strong> and review Storage Sense or temporary-file recommendations. Check what will be removed before confirming.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Install Windows updates</h3>
+            <p>Check <strong>Settings → Windows Update</strong>. Updates may include fixes and performance improvements; read optional driver details before installing.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Scan for malware</h3>
+            <p>Use <strong>Windows Security → Virus &amp; threat protection</strong> to run a scan if performance changed unexpectedly or suspicious software is present.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Adjust visual effects or power mode</h3>
+            <p>Windows offers a visual-effects option for performance. Best performance power mode can use more electricity and make a laptop run warmer, so choose it only when that trade-off is acceptable.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Let Windows optimize drives</h3>
+            <p>Windows generally schedules drive optimization automatically. Review <strong>Defragment and Optimize Drives</strong> if needed; SSD optimization is not the same as manually defragmenting it.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Close unused apps and restart</h3>
+            <p>Many open apps and browser tabs consume memory and CPU time. Close what you do not need, then restart if the slowdown persists.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide-section" id="registry-workflow">
+        <h2 class="section-heading">If a Registry edit is specifically required</h2>
+        <p class="section-description">Use this workflow only for a documented fix for a known problem—not as a general “optimization” checklist.</p>
+        <ol class="steps">
+          <li>
+            <strong>Verify the exact change</strong>
+            <span>Use Microsoft or the software/hardware vendor's current instructions. Confirm the Windows version, full key path, value name, data type, and exact value. If any part is missing, stop.</span>
+          </li>
+          <li>
+            <strong>Create a recovery option</strong>
+            <span>Before editing, make sure you can restore the affected key. For broader system changes, create a System Restore point if System Protection is available.</span>
+          </li>
+          <li>
+            <strong>Export the specific key</strong>
+            <span>Open <code>regedit</code>, select the exact key, choose <strong>File → Export</strong>, save the <code>.reg</code> file somewhere you can find, and confirm the selected branch is correct.</span>
+          </li>
+          <li>
+            <strong>Record the original value</strong>
+            <span>Write down or capture the value name, type, and data before changing it. Keep the backup and notes outside the key you are editing.</span>
+          </li>
+          <li>
+            <strong>Change only the documented item</strong>
+            <span>Do not add extra tweaks, edit unrelated keys, or change permissions. Follow the vendor's restart instructions and test the original symptom again.</span>
+          </li>
+          <li>
+            <strong>Undo it if the result is worse</strong>
+            <span>Restore the exported key or use System Restore as appropriate. A small or unmeasurable change is not a reason to keep an undocumented modification.</span>
+          </li>
+        </ol>
+      </section>
+
+      <section class="guide-section" id="avoid-tweaks">
+        <h2 class="section-heading">Registry “tweaks” to avoid</h2>
+        <p class="section-description">Treat these as warning signs unless a Microsoft or vendor support article recommends a precise change for your specific issue.</p>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>Registry cleaners and one-click optimizers</h3>
+            <p>Do not bulk-delete keys to “clean” or “speed up” Windows. Registry entries are configuration used by Windows and applications; deleting the wrong data can cause instability or break software.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Unverified <code>.reg</code> downloads</h3>
+            <p>A Registry file can add, change, or delete entries when imported. Open and understand every entry first; a source that does not explain the exact key and reason is not enough.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Disabling services, updates, or security</h3>
+            <p>Do not disable Windows services, Defender, updates, or driver features just to reduce background activity. This can reduce protection or break functions without solving the measured bottleneck.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Changing memory or system-wide policy values</h3>
+            <p>Do not copy values that alter paging, caching, scheduling, or system policies from generic tweak lists. Their effect depends on Windows version, hardware, workload, and the original problem.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Changing many keys at once</h3>
+            <p>Multiple simultaneous edits make it difficult to identify the cause of new crashes, missing features, or worse performance. Prefer a single documented fix with a clear rollback.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide-section" id="rollback">
+        <h2 class="section-heading">Back up and recover</h2>
+        <p class="section-description">A backup is useful only if you know what it covers and how to restore it.</p>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>Export a key in Registry Editor</h3>
+            <p>In <code>regedit</code>, select the key you plan to change, choose <strong>File → Export</strong>, choose a safe location, and save the exported <code>.reg</code> file. Export only the key you need rather than editing unrelated parts of the Registry.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Import an exported key</h3>
+            <p>To restore an export, open Registry Editor and choose <strong>File → Import</strong>, then select the saved file. Importing restores the entries contained in that export; it is not a substitute for a full system recovery plan.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Use System Restore for broader changes</h3>
+            <p>When available, System Restore can return system files, Registry settings, and installed programs to a restore point. Review affected programs before confirming. It is not a backup for personal documents.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <p class="no-results" id="no-results" hidden>No matching topics. Try a shorter search.</p>
+
+    <section class="sources" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Microsoft sources and further reading</h2>
+      <p>This guide summarizes official documentation. Steps and settings can differ between Windows versions and device configurations.</p>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry" target="_blank" rel="noopener noreferrer">Microsoft Learn: Registry overview</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/windows-registry-advanced-users" target="_blank" rel="noopener noreferrer">Microsoft Learn: Windows Registry for advanced users</a></li>
+        <li><a href="https://support.microsoft.com/en-us/windows/experience/backup-recovery/how-to-back-up-and-restore-the-registry-in-windows" target="_blank" rel="noopener noreferrer">Microsoft Support: Back up and restore the Registry</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-export" target="_blank" rel="noopener noreferrer">Microsoft Learn: reg export</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-import" target="_blank" rel="noopener noreferrer">Microsoft Learn: reg import</a></li>
+        <li><a href="https://support.microsoft.com/en-us/windows/experience/backup-recovery/system-restore" target="_blank" rel="noopener noreferrer">Microsoft Support: System Restore</a></li>
+        <li><a href="https://support.microsoft.com/en-us/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows" target="_blank" rel="noopener noreferrer">Microsoft Support: Tips to improve PC performance in Windows</a></li>
+        <li><a href="https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows" target="_blank" rel="noopener noreferrer">Microsoft Support: Configure startup applications</a></li>
+        <li><a href="https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/manage-drive-space-with-storage-sense" target="_blank" rel="noopener noreferrer">Microsoft Support: Manage drive space with Storage Sense</a></li>
+        <li><a href="https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/defragment-optimize-your-data-drives-in-windows" target="_blank" rel="noopener noreferrer">Microsoft Support: Optimize data drives</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Root Access Windows Registry Guide · Make changes only when you understand the risk and rollback plan.</p>
+  </footer>
+
+  <script>
+    const searchInput = document.getElementById("guide-search");
+    const resultCount = document.getElementById("result-count");
+    const noResults = document.getElementById("no-results");
+    const guideItems = Array.from(document.querySelectorAll(".guide-card, .steps li"));
+    const guideSections = Array.from(document.querySelectorAll(".guide-section"));
+
+    function filterGuide() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      let visibleCount = 0;
+
+      guideItems.forEach(item => {
+        const matches = item.textContent.toLocaleLowerCase().includes(query);
+        item.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      guideSections.forEach(section => {
+        section.hidden = !section.querySelector(".guide-card:not([hidden]), .steps li:not([hidden])");
+      });
+
+      noResults.hidden = visibleCount > 0;
+      resultCount.textContent = query
+        ? `${visibleCount} ${visibleCount === 1 ? "topic" : "topics"} found`
+        : `${visibleCount} topics available`;
+    }
+
+    searchInput.addEventListener("input", filterGuide);
+    filterGuide();
+  </script>
+</body>
+</html>
