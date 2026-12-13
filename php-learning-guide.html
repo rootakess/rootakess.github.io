@@ -217,7 +217,7 @@
 
     .lesson-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.9rem;
     }
 
@@ -228,9 +228,6 @@
       border-radius: 12px;
       background: var(--surface);
     }
-
-    .lesson-card:has(pre),
-    .practice-card:has(pre) { grid-column: 1 / -1; }
 
     .lesson-card h3 {
       margin: 0;
