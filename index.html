@@ -574,7 +574,7 @@
 
       <nav>
         <a href="#home">Home</a>
-        <a href="#featured">Turbo Worlds</a>
+        <a href="#featured">AI Image Generator</a>
         <a href="#products">Products</a>
         <a href="#socials">Connect</a>
       </nav>
@@ -607,30 +607,30 @@
       </div>
     </section>
 
-    <!-- FEATURED SPOTLIGHT: TURBO WORLDS -->
+    <!-- FEATURED SPOTLIGHT: AI IMAGE GENERATOR -->
     <section id="featured" class="container">
       <div class="spotlight">
         <div>
-          <span class="tag-warm">Flagship Game Release</span>
-          <h2>Turbo Worlds</h2>
+          <span class="tag-warm">Featured AI Tool</span>
+          <h2>AI Image Generator</h2>
           <p>
-            A mobile-first 3D arcade kart-racing and battle game inspired by <em>Crash Team Racing</em>, built in Godot 4.8. Master skill-based drifting, compete in Classic and Weapon Racing, or battle in open arenas across distinct themed worlds—with modular downloads to keep the app lightweight.
+            Describe a scene, choose an image shape, and create artwork you can preview and download. The generator checks provider availability and selects the best available option.
           </p>
           <div class="feature-chips">
-            <span class="chip">🏎️ 3 Game Modes</span>
-            <span class="chip">⚔️ 5 Arena Battle Rules</span>
-            <span class="chip">📱 Android-First (Godot 4.8)</span>
+            <span class="chip">🎨 Text-to-Image</span>
+            <span class="chip">⚡ Automatic Provider Selection</span>
+            <span class="chip">⬇️ Preview &amp; Download</span>
           </div>
           <div class="cta-row" style="justify-content: flex-start; margin-bottom: 0;">
-            <a id="turbo-play-btn" href="#" target="_blank" class="btn btn-warm">Get Turbo Worlds →</a>
-            <a id="turbo-video-btn" href="#" target="_blank" class="btn btn-dark">▶ Watch Gameplay</a>
+            <a href="image-generator.html" class="btn btn-warm">Open Image Generator →</a>
+            <a href="fal-ai-setup.html" class="btn btn-dark">Configure fal.ai</a>
           </div>
         </div>
 
         <div class="spotlight-art">
-          <div class="emoji">🏁</div>
-          <div class="art-title">TURBO WORLDS</div>
-          <div class="art-sub">3D Arcade Kart Racing &amp; Arena Battle</div>
+          <div class="emoji">🎨</div>
+          <div class="art-title">AI IMAGE GENERATOR</div>
+          <div class="art-sub">Turn text prompts into downloadable images</div>
         </div>
       </div>
     </section>
@@ -673,14 +673,12 @@
        EASY EDIT ZONE — ONLY EDIT TEXT INSIDE THE QUOTES BELOW
   ====================================================================== -->
   <script>
-    // 1. YOUR SOCIAL & FEATURED LINKS
+    // 1. YOUR SOCIAL & CONTACT LINKS
     const SITE_INFO = {
       youtube: "https://youtube.com/@rootakess",
       instagram: "https://instagram.com/rootakess",
       facebook: "https://facebook.com/rootakess",
-      whatsapp: "https://wa.me/201132654779", // Example: "https://wa.me/2010XXXXXXXX"
-      turboWorldsLink: "#products",                 // Replace with Google Play, itch.io, or download URL
-      turboWorldsTrailer: "https://youtube.com/@rootakess"
+      whatsapp: "https://wa.me/201132654779" // Example: "https://wa.me/2010XXXXXXXX"
     };
 
     // 2. YOUR PRODUCTS LIST (Copy & paste a { ... } block to add more products)
@@ -688,7 +686,7 @@
       {
         title: "Turbo Worlds",
         category: "games", // Options: "games", "apps", or "assets"
-        badge: "Featured Game",
+        badge: "Arcade Racer",
         icon: "🏎️",
         price: "Free / Modular",
         description: "Mobile-first 3D arcade kart-racing and arena-battle game inspired by Crash Team Racing, built in Godot 4.8.",
@@ -822,8 +820,6 @@
     // =====================================================================
     document.getElementById("year").textContent = new Date().getFullYear();
     document.getElementById("nav-whatsapp").href = SITE_INFO.whatsapp;
-    document.getElementById("turbo-play-btn").href = SITE_INFO.turboWorldsLink;
-    document.getElementById("turbo-video-btn").href = SITE_INFO.turboWorldsTrailer;
 
     const socialsData = [
       { name: "YouTube", icon: "▶", desc: "Trailers, devlogs & showcases", url: SITE_INFO.youtube },
