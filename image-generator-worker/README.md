@@ -1,6 +1,6 @@
 # Image generator API worker
 
-This Cloudflare Worker proxies image requests to fal.ai's `fal-ai/flux/schnell` model. The fal.ai API key stays in a Worker secret and is never sent to the browser. The public GitHub Pages app is not connected until the Worker is deployed and its URL is added to `image-generator.html`.
+This Cloudflare Worker proxies image requests to fal.ai's `fal-ai/flux/schnell` model. The fal.ai API key stays in a Worker secret and is never sent to the browser. The public GitHub Pages app is not connected until the Worker is deployed and its URL is added to `image-generator-providers.js`.
 
 ## Setup
 

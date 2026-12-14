@@ -433,6 +433,52 @@ select { padding: 0.75rem 0.85rem; }
   font-size: 0.78rem;
 }
 
+.setup-content {
+  display: grid;
+  gap: 1.25rem;
+  padding-bottom: 3.5rem;
+}
+
+.setup-card { padding: clamp(1.1rem, 3vw, 1.7rem); }
+
+.setup-steps {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 1.2rem;
+}
+
+.setup-steps li { padding-left: 0.25rem; }
+
+.setup-steps h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.setup-steps p {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+}
+
+.setup-command {
+  margin: 0.8rem 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #0d1627;
+  color: #d7e2ee;
+  font: 0.88rem/1.7 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.setup-command code { white-space: pre; }
+
+.setup-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.1rem;
+}
+
 footer {
   padding: 1.5rem 0 2rem;
   border-top: 1px solid var(--border);
