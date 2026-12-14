@@ -1,5 +1,5 @@
 (() => {
-  const FAL_WORKER_URL = "rootaccess-image-generator.rootakess.workers.dev";
+  const FAL_WORKER_URL = "https://rootaccess-image-generator.rootakess.workers.dev";
   const AI_HORDE_API = "https://aihorde.net/api/v2";
 
   async function fetchWithTimeout(url, timeoutMs = 5000) {
