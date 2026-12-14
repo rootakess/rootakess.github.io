@@ -133,16 +133,32 @@
       }
     }));
 
-    availableProviders = results
+    const orderedResults = results.sort((left, right) => {
+      if (left.available !== right.available) return left.available ? -1 : 1;
+      return left.provider.priority - right.provider.priority;
+    });
+    availableProviders = orderedResults
       .filter((result) => result.available)
-      .map((result) => result.provider)
-      .sort((left, right) => left.priority - right.priority);
+      .map((result) => result.provider);
 
     providerSelect.replaceChildren();
+    const appendProviderGroup = (label, groupResults) => {
+      if (groupResults.length === 0) return;
+      const group = document.createElement("optgroup");
+      group.label = label;
+      for (const { provider, available } of groupResults) {
+        const option = document.createElement("option");
+        option.value = provider.id;
+        option.textContent = `${provider.name} · ${provider.costLabel}`;
+        option.disabled = !available;
+        group.append(option);
+      }
+      providerSelect.append(group);
+    };
+    appendProviderGroup("Available", orderedResults.filter((result) => result.available));
+    appendProviderGroup("Unavailable", orderedResults.filter((result) => !result.available));
+
     if (availableProviders.length === 0) {
-      const option = document.createElement("option");
-      option.textContent = "No provider is available right now";
-      providerSelect.append(option);
       providerSelect.disabled = true;
       selectedProvider = null;
       privacyTitle.textContent = "No provider is available";
@@ -153,12 +169,6 @@
       return;
     }
 
-    for (const provider of availableProviders) {
-      const option = document.createElement("option");
-      option.value = provider.id;
-      option.textContent = `${provider.name} · ${provider.costLabel}`;
-      providerSelect.append(option);
-    }
     providerSelect.disabled = availableProviders.length < 2;
     chooseProvider(availableProviders[0].id, false);
 
