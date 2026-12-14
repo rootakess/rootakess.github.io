@@ -4,10 +4,12 @@
   const POLL_INTERVAL_MS = 4000;
   const HORDE_REQUEST_TIMEOUT_MS = 9 * 60 * 1000;
   const FAL_REQUEST_TIMEOUT_MS = 20 * 60 * 1000;
+  const CANVA_REQUEST_TIMEOUT_MS = 20 * 60 * 1000;
   const providers = Array.isArray(window.IMAGE_GENERATOR_PROVIDERS)
     ? window.IMAGE_GENERATOR_PROVIDERS
     : [];
   const hordeProvider = providers.find((provider) => provider.id === "horde");
+  const canvaProvider = providers.find((provider) => provider.id === "canva");
 
   const form = document.getElementById("generator-form");
   const promptInput = document.getElementById("prompt");
@@ -17,6 +19,12 @@
   const generateButton = document.getElementById("generate-button");
   const providerSelect = document.getElementById("provider-select");
   const providerInfo = document.getElementById("provider-info");
+  const openRouterOptions = document.getElementById("openrouter-options");
+  const openRouterResolution = document.getElementById("openrouter-resolution");
+  const transparentBackground = document.getElementById("transparent-background");
+  const deepAiOptions = document.getElementById("deepai-options");
+  const deepAiModel = document.getElementById("deepai-model");
+  const canvaConnectButton = document.getElementById("canva-connect-button");
   const privacyTitle = document.getElementById("privacy-title");
   const privacyMessage = document.getElementById("privacy-message");
   const queueNote = document.getElementById("queue-note");
@@ -32,6 +40,8 @@
   let availableProviders = [];
   let selectedProvider = null;
   let activeRequest = null;
+  let canvaConfig = null;
+  let initializationMessage = "";
 
   function setStatus(message, state, isBusy) {
     statusMessage.textContent = message;
@@ -103,6 +113,175 @@
     return readResponse(response, "fal.ai");
   }
 
+  async function requestCanvaJson(provider, path, options = {}, includeToken = true) {
+    const baseUrl = provider.workerUrl.replace(/\/+$/, "");
+    if (!baseUrl) {
+      throw new Error("The Canva image backend URL has not been configured yet.");
+    }
+
+    const accessToken = includeToken ? provider.getAccessToken() : "";
+    let response;
+    try {
+      response = await fetch(`${baseUrl}${path}`, {
+        ...options,
+        headers: {
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+          ...(options.headers || {})
+        }
+      });
+    } catch {
+      throw new Error("Could not reach the Canva image backend. Check your connection and try again.");
+    }
+    return readResponse(response, "Canva");
+  }
+
+  async function requestGlmJson(provider, path, options = {}) {
+    const baseUrl = provider.workerUrl.replace(/\/+$/, "");
+    if (!baseUrl) {
+      throw new Error("The GLM-Image Worker URL has not been configured yet.");
+    }
+
+    let response;
+    try {
+      response = await fetch(`${baseUrl}${path}`, options);
+    } catch {
+      throw new Error("Could not reach the GLM-Image backend. Check your connection and try again.");
+    }
+    return readResponse(response, "GLM-Image");
+  }
+
+  async function requestOpenRouterJson(provider, path, options = {}) {
+    const baseUrl = provider.workerUrl.replace(/\/+$/, "");
+    if (!baseUrl) {
+      throw new Error("The OpenRouter Worker URL has not been configured yet.");
+    }
+
+    let response;
+    try {
+      response = await fetch(`${baseUrl}${path}`, options);
+    } catch {
+      throw new Error("Could not reach the OpenRouter image backend. Check your connection and try again.");
+    }
+    return readResponse(response, "OpenRouter");
+  }
+
+  async function requestDeepAiJson(provider, path, options = {}) {
+    const baseUrl = provider.workerUrl.replace(/\/+$/, "");
+    if (!baseUrl) {
+      throw new Error("The DeepAI Worker URL has not been configured yet.");
+    }
+
+    let response;
+    try {
+      response = await fetch(`${baseUrl}${path}`, options);
+    } catch {
+      throw new Error("Could not reach the DeepAI image backend. Check your connection and try again.");
+    }
+    return readResponse(response, "DeepAI");
+  }
+
+  async function loadCanvaConfig() {
+    if (!canvaProvider) return null;
+    const config = await requestCanvaJson(canvaProvider, "/api/canva/config", {}, false);
+    if (!config.configured || typeof config.clientId !== "string" ||
+        typeof config.redirectUri !== "string") {
+      return null;
+    }
+    return config;
+  }
+
+  function updateCanvaConnectButton() {
+    if (!canvaConnectButton || !canvaProvider) return;
+    const connected = Boolean(canvaProvider.getAccessToken());
+    canvaConnectButton.hidden = !canvaConfig;
+    canvaConnectButton.disabled = !canvaConfig;
+    canvaConnectButton.textContent = connected ? "Disconnect Canva" : "Connect Canva";
+  }
+
+  async function startCanvaAuthorization() {
+    if (!canvaConfig || !canvaProvider) {
+      throw new Error("Canva is not configured on the image generator backend.");
+    }
+
+    const randomBytes = (size) => {
+      const bytes = new Uint8Array(size);
+      crypto.getRandomValues(bytes);
+      return bytes;
+    };
+    const base64Url = (bytes) => {
+      let binary = "";
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    };
+    const verifier = base64Url(randomBytes(32));
+    const state = base64Url(randomBytes(32));
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+    const challenge = base64Url(new Uint8Array(digest));
+
+    sessionStorage.setItem("canva-oauth-state", state);
+    sessionStorage.setItem("canva-oauth-verifier", verifier);
+    const authorizationUrl = new URL("https://www.canva.com/api/oauth/authorize");
+    authorizationUrl.search = new URLSearchParams({
+      code_challenge: challenge,
+      code_challenge_method: "S256",
+      scope: "asset:write profile:read",
+      response_type: "code",
+      client_id: canvaConfig.clientId,
+      state,
+      redirect_uri: canvaConfig.redirectUri
+    }).toString();
+    window.location.assign(authorizationUrl);
+  }
+
+  async function completeCanvaAuthorization() {
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get("code");
+    const oauthError = url.searchParams.get("error");
+    if (!code && !oauthError) return;
+
+    const returnedState = url.searchParams.get("state");
+    window.history.replaceState(null, document.title, `${url.pathname}${url.hash}`);
+    let expectedState;
+    let verifier;
+    try {
+      expectedState = sessionStorage.getItem("canva-oauth-state");
+      verifier = sessionStorage.getItem("canva-oauth-verifier");
+      sessionStorage.removeItem("canva-oauth-state");
+      sessionStorage.removeItem("canva-oauth-verifier");
+    } catch {
+      initializationMessage = "Browser storage is unavailable, so Canva authorization could not be verified.";
+      return;
+    }
+
+    if (oauthError) {
+      initializationMessage = "Canva authorization was cancelled or denied.";
+      return;
+    }
+    if (!code || !returnedState || returnedState !== expectedState || !verifier) {
+      initializationMessage = "Canva authorization could not be verified. Please connect again.";
+      return;
+    }
+    if (!canvaConfig || !canvaProvider) {
+      initializationMessage = "Canva is not configured on the image generator backend.";
+      return;
+    }
+
+    try {
+      const tokenData = await requestCanvaJson(canvaProvider, "/api/canva/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, codeVerifier: verifier })
+      }, false);
+      if (typeof tokenData.accessToken !== "string" || !Number.isFinite(tokenData.expiresIn)) {
+        throw new Error("Canva returned an invalid access token.");
+      }
+      canvaProvider.setAccessToken(tokenData.accessToken, tokenData.expiresIn);
+      initializationMessage = "Canva is connected. Its access token stays in memory and will be cleared when you leave or reload this page.";
+    } catch (error) {
+      initializationMessage = error.message || "Could not connect your Canva account.";
+    }
+  }
+
   function updateProviderDetails(provider) {
     privacyTitle.textContent = provider.privacyTitle;
     privacyMessage.textContent = provider.privacyMessage;
@@ -116,11 +295,14 @@
     if (!selectedProvider) return;
     providerSelect.value = selectedProvider.id;
     updateProviderDetails(selectedProvider);
+    openRouterOptions.hidden = selectedProvider.id !== "openrouter";
+    deepAiOptions.hidden = selectedProvider.id !== "deepai";
     if (resetConsent) consent.checked = false;
     generateButton.disabled = false;
   }
 
   async function discoverProviders() {
+    updateCanvaConnectButton();
     setStatus("Checking available image providers…", "working", true);
     generateButton.disabled = true;
 
@@ -203,7 +385,93 @@
       imageSource = generation.imageUrl;
       downloadLink.href = `${baseUrl}/api/download?url=${encodeURIComponent(imageSource)}`;
       downloadLink.download = "root-access-ai-image.jpg";
+      downloadLink.textContent = "Download image";
+      downloadLink.removeAttribute("target");
+      downloadLink.removeAttribute("rel");
       seedLabel.textContent = generation.seed ? `Seed: ${generation.seed}` : "Generated with fal.ai FLUX Schnell";
+    } else if (provider.id === "canva") {
+      if (!generation || typeof generation.imageUrl !== "string") {
+        throw new Error("Canva finished the request without returning an image.");
+      }
+      let imageUrl;
+      try {
+        imageUrl = new URL(generation.imageUrl);
+      } catch {
+        throw new Error("Canva returned an invalid image URL.");
+      }
+      if (imageUrl.protocol !== "https:") {
+        throw new Error("Canva returned an insecure image URL.");
+      }
+      imageSource = imageUrl.href;
+      downloadLink.href = imageSource;
+      downloadLink.removeAttribute("download");
+      downloadLink.target = "_blank";
+      downloadLink.rel = "noopener noreferrer";
+      downloadLink.textContent = "Open / save image";
+      seedLabel.textContent = "Generated with Canva AI · link expires after 24 hours";
+    } else if (provider.id === "glm") {
+      if (!generation || typeof generation.imageUrl !== "string") {
+        throw new Error("GLM-Image finished without returning an image.");
+      }
+      let imageUrl;
+      try {
+        imageUrl = new URL(generation.imageUrl);
+      } catch {
+        throw new Error("GLM-Image returned an invalid image URL.");
+      }
+      if (imageUrl.protocol !== "https:") {
+        throw new Error("GLM-Image returned an insecure image URL.");
+      }
+      imageSource = imageUrl.href;
+      downloadLink.href = imageSource;
+      downloadLink.removeAttribute("download");
+      downloadLink.target = "_blank";
+      downloadLink.rel = "noopener noreferrer";
+      downloadLink.textContent = "Open / save image";
+      seedLabel.textContent = "Generated with GLM-Image · link expires after 30 days";
+    } else if (provider.id === "openrouter") {
+      if (!generation || typeof generation.imageUrl !== "string") {
+        throw new Error("OpenRouter finished without returning an image.");
+      }
+      let imageUrl;
+      try {
+        imageUrl = new URL(generation.imageUrl);
+      } catch {
+        throw new Error("OpenRouter returned an invalid image URL.");
+      }
+      if (imageUrl.protocol !== "https:") {
+        throw new Error("OpenRouter returned an insecure image URL.");
+      }
+      imageSource = imageUrl.href;
+      downloadLink.href = imageSource;
+      downloadLink.removeAttribute("download");
+      downloadLink.target = "_blank";
+      downloadLink.rel = "noopener noreferrer";
+      downloadLink.textContent = "Open / save image";
+      const costText = Number.isFinite(generation.cost)
+        ? ` · OpenRouter cost $${generation.cost.toFixed(4)}`
+        : "";
+      seedLabel.textContent = `Generated with ${generation.model || "OpenRouter"} · link expires after 24 hours${costText}`;
+    } else if (provider.id === "deepai") {
+      if (!generation || typeof generation.imageUrl !== "string") {
+        throw new Error("DeepAI finished without returning an image.");
+      }
+      let imageUrl;
+      try {
+        imageUrl = new URL(generation.imageUrl);
+      } catch {
+        throw new Error("DeepAI returned an invalid image URL.");
+      }
+      if (imageUrl.protocol !== "https:") {
+        throw new Error("DeepAI returned an insecure image URL.");
+      }
+      imageSource = imageUrl.href;
+      downloadLink.href = imageSource;
+      downloadLink.removeAttribute("download");
+      downloadLink.target = "_blank";
+      downloadLink.rel = "noopener noreferrer";
+      downloadLink.textContent = "Open / save image";
+      seedLabel.textContent = `Generated with DeepAI · ${generation.model || "standard"} mode`;
     } else {
       if (!generation || typeof generation.img !== "string" || !generation.img) {
         throw new Error("The request finished, but AI Horde did not return an image.");
@@ -214,6 +482,9 @@
       downloadLink.href = imageSource;
       const safeSeed = String(generation.seed || "generated").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
       downloadLink.download = `root-access-${safeSeed || "generated"}.webp`;
+      downloadLink.textContent = "Download image";
+      downloadLink.removeAttribute("target");
+      downloadLink.removeAttribute("rel");
       seedLabel.textContent = generation.seed ? `Seed: ${generation.seed}` : "Generated with AI Horde";
     }
 
@@ -302,10 +573,33 @@
     finishRequest("Your image is ready to preview and download.", "success");
   }
 
+  async function pollCanvaRequest(request, submittedAt, promptText) {
+    const result = await requestCanvaJson(
+      request.provider,
+      `/api/canva/status/${encodeURIComponent(request.id)}`
+    );
+    if (result.status === "failed") {
+      throw new Error(result.error || "Canva could not complete this image request.");
+    }
+    if (result.status === "in_progress") {
+      setStatus("Canva is generating your image.", "working", true);
+      window.setTimeout(() => pollRequest(request, submittedAt, promptText), POLL_INTERVAL_MS);
+      return;
+    }
+    if (result.status !== "success") {
+      throw new Error("Canva returned an unrecognized image request status.");
+    }
+
+    showResult(result, promptText, request.provider);
+    finishRequest("Your image is ready to open and save.", "success");
+  }
+
   async function pollRequest(request, submittedAt, promptText) {
     if (activeRequest !== request) return;
     const timeout = request.provider.id === "fal"
       ? FAL_REQUEST_TIMEOUT_MS
+      : request.provider.id === "canva"
+        ? CANVA_REQUEST_TIMEOUT_MS
       : HORDE_REQUEST_TIMEOUT_MS;
     if (Date.now() - submittedAt >= timeout) {
       finishRequest(`This ${request.provider.name} request is taking longer than expected.`, "error");
@@ -315,6 +609,8 @@
     try {
       if (request.provider.id === "fal") {
         await pollFalRequest(request, submittedAt, promptText);
+      } else if (request.provider.id === "canva") {
+        await pollCanvaRequest(request, submittedAt, promptText);
       } else {
         await pollHordeRequest(request, submittedAt, promptText);
       }
@@ -328,6 +624,47 @@
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt: promptText, imageSize })
+    });
+  }
+
+  async function submitCanvaRequest(provider, promptText, imageSize) {
+    return requestCanvaJson(provider, "/api/canva/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: promptText, imageSize })
+    });
+  }
+
+  async function submitGlmRequest(provider, promptText, imageSize) {
+    return requestGlmJson(provider, "/api/glm/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: promptText, imageSize })
+    });
+  }
+
+  async function submitOpenRouterRequest(provider, promptText, imageSize) {
+    return requestOpenRouterJson(provider, "/api/openrouter/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt: promptText,
+        imageSize,
+        resolution: openRouterResolution.value,
+        transparentBackground: transparentBackground.checked
+      })
+    });
+  }
+
+  async function submitDeepAiRequest(provider, promptText, imageSize) {
+    return requestDeepAiJson(provider, "/api/deepai/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt: promptText,
+        imageSize,
+        imageVersion: deepAiModel.value
+      })
     });
   }
 
@@ -374,6 +711,24 @@
     });
   });
 
+  canvaConnectButton?.addEventListener("click", async () => {
+    if (canvaProvider?.getAccessToken()) {
+      canvaProvider.setAccessToken("");
+      updateCanvaConnectButton();
+      await discoverProviders();
+      setStatus("Canva has been disconnected from this page.", "idle", false);
+      return;
+    }
+
+    canvaConnectButton.disabled = true;
+    try {
+      await startCanvaAuthorization();
+    } catch (error) {
+      canvaConnectButton.disabled = false;
+      setStatus(error.message || "Could not start Canva authorization.", "error", false);
+    }
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const promptText = promptInput.value.trim();
@@ -409,10 +764,33 @@
     const selectedDimensions = dimensions[imageSize];
 
     try {
+      if (selectedProvider.id === "deepai") {
+        const generated = await submitDeepAiRequest(selectedProvider, promptText, imageSize);
+        showResult(generated, promptText, selectedProvider);
+        finishRequest("Your image is ready to open and save.", "success");
+        return;
+      }
+
+      if (selectedProvider.id === "openrouter") {
+        const generated = await submitOpenRouterRequest(selectedProvider, promptText, imageSize);
+        showResult(generated, promptText, selectedProvider);
+        finishRequest("Your image is ready to open and save.", "success");
+        return;
+      }
+
+      if (selectedProvider.id === "glm") {
+        const generated = await submitGlmRequest(selectedProvider, promptText, imageSize);
+        showResult(generated, promptText, selectedProvider);
+        finishRequest("Your image is ready to open and save.", "success");
+        return;
+      }
+
       const submission = selectedProvider.id === "fal"
         ? await submitFalRequest(selectedProvider, promptText, imageSize)
-        : await submitHordeRequest(promptText, selectedDimensions);
-      const requestId = selectedProvider.id === "fal" ? submission.requestId : submission.id;
+        : selectedProvider.id === "canva"
+          ? await submitCanvaRequest(selectedProvider, promptText, imageSize)
+          : await submitHordeRequest(promptText, selectedDimensions);
+      const requestId = selectedProvider.id === "horde" ? submission.id : submission.requestId;
       if (typeof requestId !== "string" || !requestId) {
         throw new Error(`${selectedProvider.name} did not return a request ID.`);
       }
@@ -427,5 +805,20 @@
     }
   });
 
-  discoverProviders();
+  async function initialize() {
+    try {
+      canvaConfig = await loadCanvaConfig();
+    } catch {
+      canvaConfig = null;
+    }
+    updateCanvaConnectButton();
+    await completeCanvaAuthorization();
+    updateCanvaConnectButton();
+    await discoverProviders();
+    if (initializationMessage) {
+      setStatus(initializationMessage, initializationMessage.startsWith("Canva is connected") ? "success" : "error", false);
+    }
+  }
+
+  initialize();
 })();

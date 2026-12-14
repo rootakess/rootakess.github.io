@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Configure Nano Banana 3 through OpenRouter using a secure Cloudflare Worker secret." />
+  <meta name="theme-color" content="#0b1020" />
+  <title>OpenRouter Setup — Root Access</title>
+  <link rel="icon" href="image-generator.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="image-generator.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">Root Access</a>
+      <a class="home-link" href="image-generator.html">← Back to image generator</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">Secure provider setup</span>
+      <h1 id="page-title">Connect OpenRouter.</h1>
+      <p>Use Google Nano Banana 3 through OpenRouter's Images API. The API key stays in the Cloudflare Worker and is never placed in the public GitHub Pages app.</p>
+    </section>
+
+    <aside class="privacy-notice" aria-labelledby="cost-title">
+      <div class="privacy-icon" aria-hidden="true">!</div>
+      <div>
+        <h2 id="cost-title">Paid API usage</h2>
+        <p>Image generation is billed to the OpenRouter account that owns the Worker key. Pricing varies by resolution and provider routing; check the current model pricing and set an account spending limit before enabling the provider.</p>
+      </div>
+    </aside>
+
+    <div class="setup-content">
+      <section class="panel setup-card" aria-labelledby="steps-title">
+        <div class="panel-heading">
+          <h2 id="steps-title">Setup steps</h2>
+          <p>Run the commands from the repository's Worker directory.</p>
+        </div>
+
+        <ol class="setup-steps">
+          <li>
+            <h3>Create an OpenRouter API key</h3>
+            <p>Create a key in the <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">OpenRouter dashboard</a>, add credits or configure billing, and set a spending limit.</p>
+          </li>
+          <li>
+            <h3>Store the key as a Cloudflare Worker secret</h3>
+            <p>Wrangler prompts for the value. Do not paste the key into chat, HTML, JavaScript, or a GitHub commit.</p>
+            <pre class="setup-command"><code>cd image-generator-worker
+npx wrangler login
+npx wrangler secret put OPENROUTER_API_KEY</code></pre>
+          </li>
+          <li>
+            <h3>Deploy and check availability</h3>
+            <p>Deploy the Worker, then reload the <a href="image-generator.html">image generator</a>. OpenRouter will appear as available when the Worker has the key configured.</p>
+            <pre class="setup-command"><code>npx wrangler deploy</code></pre>
+          </li>
+        </ol>
+      </section>
+
+      <section class="panel setup-card" aria-labelledby="data-title">
+        <div class="panel-heading">
+          <h2 id="data-title">Features and data handling</h2>
+          <p>Review these details before generating.</p>
+        </div>
+        <ul>
+          <li>The current integration uses Google Nano Banana 3, with 1K, 2K, 4K, and 8K resolution choices and an optional transparent background.</li>
+          <li>Prices vary by resolution and OpenRouter routing. The response may include the reported cost; review OpenRouter's model and endpoint pricing before use.</li>
+          <li>OpenRouter returns temporary image links that expire after 24 hours. Open and save the image before then.</li>
+          <li>Layer decomposition is not exposed by this integration. Do not submit private or confidential prompts.</li>
+        </ul>
+        <div class="setup-links">
+          <a href="https://openrouter.ai/google/gemini-nano-banana-3" target="_blank" rel="noopener noreferrer">Nano Banana 3 model and pricing</a>
+          <a href="https://openrouter.ai/docs/guides/overview/multimodal/image-generation" target="_blank" rel="noopener noreferrer">OpenRouter Images API documentation</a>
+          <a href="https://developers.cloudflare.com/workers/configuration/secrets/" target="_blank" rel="noopener noreferrer">Cloudflare Worker secrets</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    This setup page never asks for or transmits your OpenRouter API key.
+  </footer>
+</body>
+</html>

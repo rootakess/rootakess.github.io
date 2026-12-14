@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Connect Canva AI image generation through a secure Cloudflare Worker and Canva OAuth." />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Canva AI Setup — Root Access</title>
+  <link rel="icon" href="image-generator.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="image-generator.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">Root Access</a>
+      <a class="home-link" href="image-generator.html">← Back to image generator</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">Preview provider setup</span>
+      <h1 id="page-title">Connect Canva AI.</h1>
+      <p>Canva image generation requires a Canva Developer app, user authorization, and an eligible Canva account. The Worker keeps the app secret off the public GitHub Pages site.</p>
+    </section>
+
+    <aside class="privacy-notice" aria-labelledby="preview-title">
+      <div class="privacy-icon" aria-hidden="true">!</div>
+      <div>
+        <h2 id="preview-title">Important preview and credit limits</h2>
+        <p>Canva marks this API as a preview and says public Canva apps using it cannot pass review or be made available to all Canva users. Each generation uses credits from the connected user's Canva AI allowance. Confirm your app is eligible before enabling this provider.</p>
+      </div>
+    </aside>
+
+    <div class="setup-content">
+      <section class="panel setup-card" aria-labelledby="steps-title">
+        <div class="panel-heading">
+          <h2 id="steps-title">Setup steps</h2>
+          <p>Use your Canva Developer app and the existing image-generator Cloudflare Worker.</p>
+        </div>
+
+        <ol class="setup-steps">
+          <li>
+            <h3>Check your Canva app settings</h3>
+            <p>Use a public or private Canva Developer app that has access to the Image Generation preview API. Enable the <code>asset:write</code> and <code>profile:read</code> scopes. Its users also need the <code>image_generation</code> capability (Canva AI and Magic Media access).</p>
+          </li>
+          <li>
+            <h3>Register the redirect URL</h3>
+            <p>In the Canva Developer Portal, add this exact OAuth redirect URL to your app:</p>
+            <pre class="setup-command"><code>https://rootakess.github.io/image-generator.html</code></pre>
+          </li>
+          <li>
+            <h3>Store the Canva app credentials in Cloudflare</h3>
+            <p>From the repository's Worker directory, add the credentials as secrets. Wrangler prompts for each value; never paste credentials into chat, HTML, JavaScript, or a GitHub commit.</p>
+            <pre class="setup-command"><code>cd image-generator-worker
+npx wrangler login
+npx wrangler secret put CANVA_CLIENT_ID
+npx wrangler secret put CANVA_CLIENT_SECRET</code></pre>
+          </li>
+          <li>
+            <h3>Deploy the Worker</h3>
+            <p>Deploy from the same directory. The Worker exchanges Canva OAuth codes and proxies generation requests without saving user access tokens.</p>
+            <pre class="setup-command"><code>npx wrangler deploy</code></pre>
+          </li>
+          <li>
+            <h3>Connect and generate</h3>
+            <p>Open the <a href="image-generator.html">image generator</a>, choose <strong>Connect Canva</strong>, and authorize the requested scopes. The access token stays in page memory and is cleared when you reload or leave the page, so you may need to reconnect.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="panel setup-card" aria-labelledby="data-title">
+        <div class="panel-heading">
+          <h2 id="data-title">Data and access</h2>
+          <p>Review how the integration handles authorization and generated images.</p>
+        </div>
+        <ul>
+          <li>Prompts are sent to Canva. Canva's image-generation endpoint consumes the connected account's AI credit allowance.</li>
+          <li>The Worker does not persist Canva access tokens. The browser keeps the short-lived token in memory only for the current page session.</li>
+          <li>Canva's generated-image download URL expires after 24 hours. Use the result link to open and save it.</li>
+          <li>Generation requests are rate limited by the Worker in addition to Canva's own limits. No paid or credit-consuming test is performed during setup.</li>
+        </ul>
+        <div class="setup-links">
+          <a href="https://www.canva.dev/docs/apps/rest-apis/reference/generations/create-image-generation-job/" target="_blank" rel="noopener noreferrer">Canva image-generation API</a>
+          <a href="https://www.canva.dev/docs/apps/rest-apis/authentication/" target="_blank" rel="noopener noreferrer">Canva OAuth documentation</a>
+          <a href="https://www.canva.dev/docs/apps/rest-apis/reference/users/get-user-capabilities/" target="_blank" rel="noopener noreferrer">Canva account capabilities</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    This setup page never asks for Canva credentials. Store the app client ID and secret only as Cloudflare Worker secrets.
+  </footer>
+</body>
+</html>

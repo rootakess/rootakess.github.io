@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Configure GLM-Image through a secure Cloudflare Worker secret." />
+  <meta name="theme-color" content="#0b1020" />
+  <title>GLM-Image Setup — Root Access</title>
+  <link rel="icon" href="image-generator.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="image-generator.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">Root Access</a>
+      <a class="home-link" href="image-generator.html">← Back to image generator</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">Secure provider setup</span>
+      <h1 id="page-title">Connect GLM-Image.</h1>
+      <p>Use Zhipu AI's BigModel API through the existing Cloudflare Worker. The API key stays on the server and is never placed in the public GitHub Pages app.</p>
+    </section>
+
+    <aside class="privacy-notice" aria-labelledby="cost-title">
+      <div class="privacy-icon" aria-hidden="true">!</div>
+      <div>
+        <h2 id="cost-title">Paid API usage</h2>
+        <p>BigModel currently lists GLM-Image at ¥0.1 per generation. Requests are billed to the account that owns the Worker API key. Check current pricing and set an account budget before enabling the provider.</p>
+      </div>
+    </aside>
+
+    <div class="setup-content">
+      <section class="panel setup-card" aria-labelledby="steps-title">
+        <div class="panel-heading">
+          <h2 id="steps-title">Setup steps</h2>
+          <p>Run the commands from the repository's Worker directory.</p>
+        </div>
+
+        <ol class="setup-steps">
+          <li>
+            <h3>Create a BigModel account and API key</h3>
+            <p>Create an API key in the <a href="https://bigmodel.cn/" target="_blank" rel="noopener noreferrer">BigModel platform</a> and confirm that GLM-Image is enabled for your account.</p>
+          </li>
+          <li>
+            <h3>Store the key as a Cloudflare Worker secret</h3>
+            <p>Wrangler prompts for the value. Do not paste the key into chat, HTML, JavaScript, or a GitHub commit.</p>
+            <pre class="setup-command"><code>cd image-generator-worker
+npx wrangler login
+npx wrangler secret put GLM_API_KEY</code></pre>
+          </li>
+          <li>
+            <h3>Deploy and check availability</h3>
+            <p>Deploy the Worker. Reload the <a href="image-generator.html">image generator</a>; GLM-Image will appear as available when the Worker has the key configured.</p>
+            <pre class="setup-command"><code>npx wrangler deploy</code></pre>
+          </li>
+        </ol>
+      </section>
+
+      <section class="panel setup-card" aria-labelledby="data-title">
+        <div class="panel-heading">
+          <h2 id="data-title">Data and image links</h2>
+          <p>Review these details before generating.</p>
+        </div>
+        <ul>
+          <li>Prompts are sent to Zhipu AI's BigModel API; generated images are returned through a temporary URL.</li>
+          <li>BigModel documents GLM-Image result links as valid for 30 days. Open and save the image before the link expires.</li>
+          <li>The Worker rate-limits image submissions. Do not use the provider for private or confidential prompts.</li>
+        </ul>
+        <div class="setup-links">
+          <a href="https://docs.bigmodel.cn/cn/guide/models/image-generation/glm-image" target="_blank" rel="noopener noreferrer">GLM-Image model and pricing</a>
+          <a href="https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%9B%BE%E5%83%8F%E7%94%9F%E6%88%90" target="_blank" rel="noopener noreferrer">Image generation API reference</a>
+          <a href="https://developers.cloudflare.com/workers/configuration/secrets/" target="_blank" rel="noopener noreferrer">Cloudflare Worker secrets</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    This setup page never asks for or transmits your BigModel API key.
+  </footer>
+</body>
+</html>

@@ -46,7 +46,14 @@
               <option>Checking available providers…</option>
             </select>
             <p class="field-hint" id="provider-info">The page selects the first available provider automatically.</p>
-            <p class="field-hint"><a href="fal-ai-setup.html">Configure fal.ai securely</a></p>
+            <p class="field-hint setup-links-inline">
+              <a href="fal-ai-setup.html">Configure fal.ai securely</a>
+              <a href="canva-ai-setup.html">Configure Canva AI</a>
+              <a href="glm-ai-setup.html">Configure GLM-Image</a>
+              <a href="openrouter-ai-setup.html">Configure OpenRouter</a>
+              <a href="deepai-setup.html">Configure DeepAI</a>
+            </p>
+            <button class="secondary-button" id="canva-connect-button" type="button" hidden>Connect Canva</button>
           </div>
 
           <div class="field">
@@ -70,6 +77,32 @@
               <option value="landscape">Landscape — 768 × 512</option>
               <option value="portrait">Portrait — 512 × 768</option>
             </select>
+          </div>
+
+          <div class="field" id="openrouter-options" hidden>
+            <label for="openrouter-resolution">OpenRouter output resolution</label>
+            <select id="openrouter-resolution" name="openrouter-resolution">
+              <option value="1K">1K</option>
+              <option value="2K">2K</option>
+              <option value="4K">4K</option>
+              <option value="8K">8K — highest cost</option>
+            </select>
+            <label class="option-toggle" for="transparent-background">
+              <input id="transparent-background" name="transparent-background" type="checkbox" />
+              <span>Request a transparent background</span>
+            </label>
+            <p class="field-hint">Pricing varies by resolution and OpenRouter routing. Layer decomposition is not exposed by this integration.</p>
+          </div>
+
+          <div class="field" id="deepai-options" hidden>
+            <label for="deepai-model">DeepAI generation mode</label>
+            <select id="deepai-model" name="deepai-model">
+              <option value="standard">Standard — $0.01 after allowance</option>
+              <option value="hd">HD — check current account pricing</option>
+              <option value="genius">Genius — $0.08 after allowance</option>
+              <option value="super_genius">Super Genius 2K — $0.25 after allowance</option>
+            </select>
+            <p class="field-hint">Mode usage depends on your DeepAI plan and wallet. Check current pricing before generating.</p>
           </div>
 
           <div class="consent">
